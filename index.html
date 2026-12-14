@@ -193,6 +193,7 @@ img,video{max-width:100%}
           <p class="muted">Keep this phone at the gate. It recognises each worker automatically. No phone or password needed for them.</p>
           <div class="vw"><video id="vid2" autoplay playsinline muted></video><div class="ring" id="ring2"></div></div>
           <div class="row" style="margin-top:8px"><button class="o" onclick="flipCam()">🔄 Switch camera</button><button id="kioskBtn" class="g" onclick="toggleKiosk()">▶ Start auto-scan</button></div>
+          <label style="display:flex;align-items:center;gap:8px;margin-top:10px;font-size:15px;color:#1b2430"><input type="checkbox" id="autoPunch" style="width:auto;margin:0"> Auto punch: punch as soon as the face is recognised (no tap)</label>
           <div id="scMsg" class="fmsg"></div>
           <div id="scBtns"></div>
         </div>
@@ -251,7 +252,7 @@ img,video{max-width:100%}
 
 <script>
 /* ====== CONFIG: paste your Apps Script Web App URL (ends with /exec) ====== */
-const API_URL = 'PASTE_YOUR_WEB_APP_URL_HERE';
+const API_URL = 'https://script.google.com/macros/s/AKfycbwrh9IpKhBVG20gKMQn6rTX1IuuX4DOMIOwMjZM80SQO9diRMb-9Sb1EVNdherOjrGKUQ/exec';
 /* ========================================================================== */
 const TPL_CODE = '<?= code ?>';
 const TPL_K = '<?= k ?>';
@@ -625,9 +626,22 @@ function showMatch(best) {
   const next = best.p.count % 2 === 0 ? 'IN' : 'OUT';
   $('scMsg').innerHTML = `<div class="who">${esc(best.p.name)}</div><span class="muted">${esc(best.p.id)} · match ${(100 - best.dist * 100).toFixed(0)}%</span>`;
   $('scBtns').innerHTML = `<button class="full huge ${next === 'IN' ? 'g' : 'r'}" onclick="markWorker()">${LBL[next]}</button><button class="full o" onclick="resumeKiosk()">Not me / Next person</button>`;
-  clearTimeout(kioskTimer); kioskTimer = setTimeout(resumeKiosk, 15000);
+  clearTimeout(kioskTimer);
+  const auto = $('autoPunch') && $('autoPunch').checked && !camFail;
+  const recent = lastAuto[best.p.id] && Date.now() - lastAuto[best.p.id] < 120000;
+  if (auto && recent) {   // same person still standing in front: don't punch twice
+    $('scMsg').innerHTML += '<div class="muted">Already punched just now ✓</div>'; $('scBtns').innerHTML = '';
+    kioskTimer = setTimeout(resumeKiosk, 2500); return;
+  }
+  if (auto && best.dist <= B.settings.FaceThreshold - 0.05) {   // auto mode needs a stronger match
+    $('scBtns').innerHTML = '<div class="muted" style="text-align:center">Punching in 2 seconds… tap “Not me” to cancel</div><button class="full o" onclick="resumeKiosk()">Not me / Next person</button>';
+    kioskTimer = setTimeout(() => { lastAuto[best.p.id] = Date.now(); markWorker(); }, 2000);
+    return;
+  }
+  kioskTimer = setTimeout(resumeKiosk, 15000);
 }
-function resumeKiosk() { $('scBtns').innerHTML = ''; ring('ring2', ''); startKiosk(); }
+const lastAuto = {};
+function resumeKiosk() { clearTimeout(kioskTimer); $('scBtns').innerHTML = ''; ring('ring2', ''); startKiosk(); }
 async function markWorker() {
   clearTimeout(kioskTimer);
   busy(true, 'Saving… / सेव हो रहा है…');
