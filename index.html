@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html>
+<head>
+<base target="_top">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<script src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.13/dist/face-api.js"></script>
+<style>
+:root{--o:#f2811d;--b:#1f3a5f;--g:#2e9e5b;--y:#e6b400;--bl:#2f80ed;--r:#e04848;--gr:#b8bec7;--bg:#f3f5f8}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:#1b2430;font-size:15px}
+header{background:var(--b);color:#fff;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:5}
+header b{font-size:17px}header small{opacity:.8;display:block;font-size:12px}
+main{padding:14px;max-width:560px;margin:0 auto;padding-bottom:90px}
+.card{background:#fff;border-radius:14px;padding:16px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.07)}
+h3{margin:0 0 10px;font-size:16px}
+button,.btn{border:0;border-radius:10px;padding:12px 14px;font-size:15px;font-weight:600;cursor:pointer;background:var(--b);color:#fff;text-decoration:none;display:inline-block;text-align:center}
+button.full{width:100%;margin-top:8px}button.g{background:var(--g)}button.r{background:var(--r)}button.o{background:#fff;color:var(--b);border:1.5px solid var(--b)}button.y{background:var(--y);color:#222}
+button:disabled{opacity:.45}
+input,select,textarea{width:100%;padding:11px;border:1px solid #cdd3dc;border-radius:9px;font-size:15px;margin:4px 0 10px;background:#fff;font-family:inherit}
+label{font-size:13px;color:#5a6472}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;border-top:1px solid #dde2e8;z-index:5}
+nav a{flex:1;text-align:center;padding:9px 0 11px;font-size:11px;color:#6b7684;text-decoration:none}
+nav a span{display:block;font-size:21px}nav a.on{color:var(--b);font-weight:700}
+.hide{display:none!important}
+.big{font-size:34px;font-weight:700;text-align:center;margin:4px 0}
+.muted{color:#6b7684;font-size:13px}
+.row{display:flex;gap:8px}.row>*{flex:1}
+.pill{display:inline-block;padding:3px 9px;border-radius:20px;font-size:12px;font-weight:600;color:#fff}
+.green{background:var(--g)}.orange{background:var(--o)}.yellow{background:var(--y);color:#222}.blue{background:var(--bl)}.red{background:var(--r)}.grey{background:var(--gr)}
+#vidwrap{position:relative;width:100%;border-radius:12px;overflow:hidden;background:#000;aspect-ratio:3/4;max-height:420px}
+video{width:100%;height:100%;object-fit:cover}video.mirror{transform:scaleX(-1)}
+.vw{position:relative;width:100%;border-radius:12px;overflow:hidden;background:#000;aspect-ratio:3/4;max-height:420px}
+.ring{position:absolute;inset:8px;border:4px solid rgba(255,255,255,.35);border-radius:12px;pointer-events:none;transition:border-color .2s}
+.ring.ok{border-color:#2e9e5b}.ring.bad{border-color:#e04848}
+.fmsg{margin:10px 0;font-size:15px;color:#33404f;text-align:center}
+button.huge{font-size:20px;padding:18px}
+.who{font-size:26px;font-weight:700;margin:4px 0}
+.pin{-webkit-text-security:disc;letter-spacing:4px}
+.cambanner{background:#fff6e5;border:1px solid #f2c46d;border-radius:12px;padding:12px;font-size:14px;margin-bottom:8px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;text-align:center}
+.cal .h{font-size:11px;color:#6b7684;font-weight:600}
+.cal .d{aspect-ratio:1;border-radius:9px;display:flex;align-items:center;justify-content:center;font-weight:600;background:#eef1f5;cursor:pointer;font-size:14px}
+.cal .d.today{outline:2px solid var(--b)}
+.list .it{border-bottom:1px solid #eef0f3;padding:10px 0}.list .it:last-child{border:0}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:80px;background:#222;color:#fff;padding:12px 16px;border-radius:10px;z-index:20;max-width:90%;font-size:14px}
+.legend span{margin-right:8px;font-size:12px}
+.loader{position:fixed;inset:0;background:rgba(255,255,255,.7);display:flex;align-items:center;justify-content:center;z-index:30;font-weight:600}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:7px 4px;border-bottom:1px solid #eef0f3;text-align:left}
+.tabs{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}.tabs button{padding:8px 10px;font-size:13px}
+img,video{max-width:100%}
+.kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:12px}
+.kpi{background:#fff;border-radius:14px;padding:14px;box-shadow:0 1px 3px rgba(0,0,0,.07);border-top:4px solid #cfd6df}
+.kpi b{display:block;font-size:26px}.kpi span{font-size:12px;color:#6b7684}
+.kpi.g{border-color:var(--g)}.kpi.r{border-color:var(--r)}.kpi.y{border-color:var(--y)}.kpi.b{border-color:var(--bl)}.kpi.o{border-color:var(--o)}
+.bars{display:flex;align-items:flex-end;gap:3px;height:140px;margin:8px 0}
+.bar{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;position:relative;min-width:6px}
+.bar .bP{background:var(--g);border-radius:3px 3px 0 0}.bar .bA{background:var(--r);opacity:.8}
+.bar span{position:absolute;bottom:-16px;left:0;right:0;text-align:center;font-size:9px;color:#8a94a1}
+#dTrendC{padding-bottom:26px}
+.b2{background:#6a3fb5}
+#dTable td,#dTable th{white-space:nowrap}
+.list .it{word-break:break-word}
+.legend{display:flex;flex-wrap:wrap;gap:4px 10px}
+@media (max-width:380px){body{font-size:14px}.row{flex-wrap:wrap}.row>*{min-width:120px}.big{font-size:28px}main{padding:10px}}
+/* tablet */
+@media (min-width:700px){
+  .kpis{grid-template-columns:repeat(4,1fr)}
+  #t-home .kpis,#t-home .dash-head,#t-home .wide,#t-home #dActions{grid-column:1/-1}
+  main{max-width:900px;padding:20px 20px 100px}
+  section:not(.hide){display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+  section>.card,section>div{margin-bottom:0}
+  #t-team:not(.hide),#t-me:not(.hide){display:block}
+  #t-team .card{margin-bottom:14px}
+  #m-ad:not(.hide){display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+  #m-ad .card{margin-bottom:0}#empCard{grid-column:1/-1}
+  #tmList{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+  .vw{max-height:380px}
+  .cal{gap:7px}
+}
+/* desktop: sidebar navigation */
+@media (min-width:1000px){
+  #appV{display:grid;grid-template-columns:220px 1fr;grid-template-rows:auto 1fr;min-height:100vh}
+  #appV header{grid-column:1/-1}
+  nav{position:sticky;top:60px;bottom:auto;left:auto;right:auto;grid-row:2;grid-column:1;flex-direction:column;border-top:0;border-right:1px solid #dde2e8;height:calc(100vh - 60px);padding:14px 10px;gap:4px;background:#fff}
+  nav a{flex:0;display:flex;align-items:center;gap:12px;text-align:left;font-size:15px;padding:12px 14px;border-radius:10px}
+  nav a span{display:inline;font-size:20px}
+  nav a.on{background:#e8eef6}
+  nav a:hover{background:#f1f4f8}
+  main{grid-column:2;max-width:1200px;width:100%;padding:24px 28px 40px;margin:0}
+  section#t-punch:not(.hide){grid-template-columns:1fr 1fr 1fr}
+  #t-punch>.card:nth-child(2){grid-row:span 2}
+  #tmList{grid-template-columns:1fr 1fr 1fr}
+  #m-ap .card #apList{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}
+  .toast{bottom:30px}
+  #loginV main{max-width:420px;margin:8vh auto}
+}
+</style>
+</head>
+<body>
+<div id="loader" class="loader hide"><div id="loaderTxt">Please wait… / कृपया रुकें…</div></div>
+
+<!-- LOGIN -->
+<div id="loginV">
+  <header><div><b>Attendance</b><small>हाज़िरी ऐप</small></div></header>
+  <main>
+    <div class="card" style="text-align:center">
+      <div style="font-size:54px">📲</div>
+      <h3>No password needed</h3>
+      <p>Ask your manager to send you the <b>app link on WhatsApp</b>. Open it once, and this phone stays logged in.</p>
+      <p class="muted">मैनेजर से WhatsApp पर ऐप लिंक मँगवाएँ। एक बार खोलें, फिर हमेशा लॉग-इन रहेगा।</p>
+      <div id="loginErr" class="pill red hide" style="white-space:normal;padding:8px 12px"></div>
+    </div>
+    <div class="card">
+      <details id="mgrLogin"><summary style="cursor:pointer;font-weight:600">Manager / Admin login</summary>
+        <label>Employee ID</label><input id="lid" autocomplete="off" autocapitalize="characters" placeholder="EMP001">
+        <label>PIN</label><input id="lpin" class="pin" autocomplete="off" inputmode="numeric" maxlength="6" placeholder="••••">
+        <button class="full" onclick="doLogin()">Log in</button>
+      </details>
+    </div>
+  </main>
+</div>
+
+<!-- APP -->
+<div id="appV" class="hide">
+  <header><div><b id="hName"></b><small id="hSub"></small></div></header>
+  <main>
+    <!-- DASHBOARD -->
+    <section id="t-home" class="hide">
+      <div class="card dash-head"><div class="row" style="align-items:center"><h3 id="dTitle" style="margin:0"></h3><input type="month" id="dMonth" style="max-width:170px;margin:0" onchange="loadDash()"></div></div>
+      <div class="kpis" id="dKpi"></div>
+      <div class="card" id="dActions"></div>
+      <div class="card" id="dTrendC"><h3>Daily attendance</h3><div class="bars" id="dTrend"></div><div class="muted"><i class="pill green">&nbsp;</i> present &nbsp; <i class="pill red">&nbsp;</i> absent</div></div>
+      <div class="card" id="dMissC"><h3>⚠ Missing punches (last 7 days)</h3><div id="dMiss" class="list"></div></div>
+      <div class="card wide" id="dTableC"><h3 id="dTableT">Monthly summary</h3><div style="overflow-x:auto"><table id="dTable"></table></div></div>
+    </section>
+
+    <!-- PUNCH -->
+    <section id="t-punch" class="hide">
+      <div class="card" style="text-align:center">
+        <div class="muted" id="pDate"></div>
+        <div class="big" id="clock">--:--</div>
+        <div id="pStatus" class="muted"></div>
+      </div>
+      <div class="card">
+        <div id="vidwrap" class="vw hide"><video id="vid" autoplay playsinline muted></video><div class="ring" id="ring1"></div></div>
+        <div id="faceMsg" class="fmsg"></div>
+        <div id="punchBtns"></div>
+      </div>
+      <div class="card hide" id="missBox" style="border-left:5px solid var(--o)"></div>
+      <div class="card"><h3>Today / आज</h3><div id="todayList" class="list muted">No punches yet</div></div>
+    </section>
+
+    <!-- CALENDAR -->
+    <section id="t-cal" class="hide">
+      <div class="card">
+        <div class="row" style="align-items:center"><button class="o" style="flex:0" onclick="calMove(-1)">‹</button><h3 id="calTitle" style="text-align:center;margin:0"></h3><button class="o" style="flex:0" onclick="calMove(1)">›</button></div>
+        <div id="calWho" class="muted" style="text-align:center;margin:6px 0"></div>
+        <div class="cal" id="cal"></div>
+        <div class="legend" style="margin-top:10px"><span><i class="pill green">&nbsp;</i> Full day</span><span><i class="pill yellow">&nbsp;</i> Short/late/half</span><span><i class="pill orange">&nbsp;</i> Missing punch</span><span><i class="pill blue">&nbsp;</i> Leave/WFH/Travel</span><span><i class="pill red">&nbsp;</i> Absent</span><span><i class="pill grey">&nbsp;</i> Off</span></div>
+        <div id="calSum" class="muted" style="margin-top:8px"></div>
+      </div>
+      <div class="card hide" id="dayCard"></div>
+    </section>
+
+    <!-- REQUESTS -->
+    <section id="t-req" class="hide">
+      <div class="card">
+        <h3>New request / आवेदन</h3>
+        <label>Type</label>
+        <select id="rType" onchange="reqForm()"><option value="Leave">Leave / छुट्टी</option><option value="Half Day Leave">Half day / आधा दिन</option><option value="WFH">WFH / घर से काम</option><option value="Travel">Travel / यात्रा</option><option value="Gate Pass">Gate pass / गेट पास</option><option value="Missed Punch">Missed punch / पंच छूटा</option></select>
+        <div class="row"><div><label id="lFrom">From date</label><input id="rFrom" type="date"></div><div id="toWrap"><label>To date</label><input id="rTo" type="date"></div></div>
+        <div class="row" id="timeWrap"><div><label id="lt1">Out time</label><input id="rT1" type="time"></div><div><label id="lt2">Back time</label><input id="rT2" type="time"></div></div>
+        <label>Reason / कारण</label><textarea id="rReason" rows="2" placeholder="e.g. Bank work"></textarea>
+        <button class="full" onclick="sendReq()">Send to manager on WhatsApp</button>
+      </div>
+      <div class="card"><h3>My requests</h3><div id="myReq" class="list"></div></div>
+    </section>
+
+    <!-- MANAGER -->
+    <section id="t-team" class="hide">
+      <div class="tabs">
+        <button id="mb-ap" onclick="mTab('ap')">Approvals</button>
+        <button id="mb-tm" class="o" onclick="mTab('tm')">Team</button>
+        <button id="mb-sc" class="o" onclick="mTab('sc')">Gate kiosk</button>
+        <button id="mb-ad" class="o" onclick="mTab('ad')">Admin</button>
+      </div>
+      <div id="m-ap"><div class="card"><h3>Pending approvals</h3><div id="apList" class="list"></div></div></div>
+      <div id="m-tm" class="hide"><div class="card"><div class="row"><input type="date" id="tmDate" onchange="loadTeam()"><button style="flex:0" onclick="loadTeam()">↻</button></div><div id="tmSum" class="muted"></div><div id="tmList" class="list"></div></div></div>
+      <div id="m-sc" class="hide">
+        <div class="card"><h3>Gate kiosk: workers just look at the camera</h3>
+          <p class="muted">Keep this phone at the gate. It recognises each worker automatically. No phone or password needed for them.</p>
+          <div class="vw"><video id="vid2" autoplay playsinline muted></video><div class="ring" id="ring2"></div></div>
+          <div class="row" style="margin-top:8px"><button class="o" onclick="flipCam()">🔄 Switch camera</button><button id="kioskBtn" class="g" onclick="toggleKiosk()">▶ Start auto-scan</button></div>
+          <div id="scMsg" class="fmsg"></div>
+          <div id="scBtns"></div>
+        </div>
+      </div>
+      <div id="m-ad" class="hide">
+        <div class="card" style="grid-column:1/-1"><h3>🔗 Personal links: a different link for every person</h3>
+          <p class="muted">Each person gets their own permanent link. Admins open the Admin dashboard, managers the Manager dashboard, and staff their own dashboard. Sending a new link switches off the old one.</p>
+          <div id="lkList" class="list"></div>
+        </div>
+        <div class="card"><h3>📲 One-time phone setup link</h3>
+          <p class="muted">Pick an employee and tap the button. WhatsApp opens with a one-time link. They tap it once and their phone stays logged in.</p>
+          <select id="lnEmp"></select>
+          <button class="full g" onclick="sendLink()">Send setup link on WhatsApp</button>
+          <button class="full o" onclick="revoke()">Log out this person's phones</button>
+          <div id="lnOut" class="muted" style="margin-top:8px;word-break:break-all"></div>
+        </div>
+        <div class="card"><h3>Enrol face</h3><select id="enEmp"></select>
+          <div class="vw"><video id="vid3" autoplay playsinline muted></video><div class="ring" id="ring3"></div></div>
+          <div class="row" style="margin-top:8px"><button class="o" onclick="flipCam()">🔄 Switch camera</button></div>
+          <div id="enMsg" class="fmsg">Take 5 photos: straight, slightly left, slightly right, chin up, chin down. Use good light and no cap or mask.</div>
+          <div class="row"><button onclick="enCapture()">📸 Capture (<span id="enN">0</span>)</button><button class="g" onclick="enSave()">Save</button></div>
+          <button class="full o" onclick="enTest()">Test match</button>
+        </div>
+        <div class="card"><h3>Payroll in/out sheet</h3>
+          <div class="row"><div><label>From</label><input type="date" id="ioFrom"></div><div><label>To</label><input type="date" id="ioTo"></div></div>
+          <button class="full" onclick="buildIO()">Write to “InOut” tab</button></div>
+        <div class="card" id="empCard"><h3>Employees</h3>
+          <select id="edSel" onchange="edLoad()"><option value="">+ Add new employee</option></select>
+          <div class="row"><div><label>Emp ID</label><input id="edId" autocomplete="off"></div><div><label>Name</label><input id="edName" autocomplete="off"></div></div>
+          <div class="row"><div><label>WhatsApp no.</label><input id="edPhone" inputmode="tel" placeholder="9876543210"></div><div><label>Role</label><select id="edRole"><option>employee</option><option>manager</option><option>admin</option><option>guard</option><option>supervisor</option></select></div></div>
+          <div class="row"><div><label>Manager ID</label><input id="edMgr" autocomplete="off"></div><div><label>Site (name / FIELD / ANY)</label><input id="edSite" value="Office"></div></div>
+          <div class="row"><div><label>Shift start (blank = flexible)</label><input id="edS" type="time"></div><div><label>Shift end (optional)</label><input id="edE" type="time"></div></div>
+          <div class="row"><div><label>Weekly off (Sun or Sat,Sun)</label><input id="edOff" value="Sun"></div><div><label>Active</label><select id="edAct"><option value="1">Yes</option><option value="0">No</option></select></div></div>
+          <div id="pinWrap"><label>PIN (only managers/admins need one)</label><input id="edPin" class="pin" autocomplete="off" value="1234" inputmode="numeric"></div>
+          <div class="row"><button class="g" onclick="edSave()">Save</button><button class="o" onclick="edReset()">Reset PIN to 1234</button></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ME -->
+    <section id="t-me" class="hide">
+      <div class="card" id="meCard"></div>
+      <div class="card" id="pinCard"><h3>Change PIN (managers)</h3><input id="op" class="pin" autocomplete="off" inputmode="numeric" placeholder="Old PIN"><input id="np" class="pin" autocomplete="off" inputmode="numeric" placeholder="New PIN (4–6 digits)"><button class="full" onclick="chgPin()">Change PIN</button></div>
+      <div class="card"><button class="full r" onclick="logout()">Log out this phone</button><p class="muted">After logging out, you'll need a new link from your manager.</p></div>
+    </section>
+  </main>
+  <nav>
+    <a data-t="home" class="on" onclick="tab('home')"><span>📊</span>Dashboard</a>
+    <a data-t="punch" onclick="tab('punch')"><span>⏱</span>Punch</a>
+    <a data-t="cal" onclick="tab('cal')"><span>📅</span>Calendar</a>
+    <a data-t="req" onclick="tab('req')"><span>📝</span>Requests</a>
+    <a data-t="team" id="navTeam" class="hide" onclick="tab('team')"><span>👥</span>Manager<b id="pendBadge"></b></a>
+    <a data-t="me" onclick="tab('me')"><span>👤</span>Me</a>
+  </nav>
+</div>
+
+<script>
+/* ====== CONFIG: paste your Apps Script Web App URL (ends with /exec) ====== */
+const API_URL = 'PASTE_YOUR_WEB_APP_URL_HERE';
+/* ========================================================================== */
+const TPL_CODE = '<?= code ?>';
+const TPL_K = '<?= k ?>';
+const SETUP_CODE = (new URLSearchParams(location.search).get('code') || (/^[A-Za-z0-9]*$/.test(TPL_CODE) ? TPL_CODE : '')).replace(/[^A-Za-z0-9]/g, '');
+const USE_FETCH = !(window.google && google.script && google.script.run) && /^https:\/\/script\.google\.com\//.test(API_URL);
+const MODEL_URL = 'https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.13/model/';
+let T = null, B = null, modelsReady = false, modelsLoading = null, stream = null, curVid = null, facing = 'user';
+let calYM = null, calEmp = null, enDesc = [], faceIdx = null, scanned = null, kioskOn = false, kioskTimer = null;
+try { T = localStorage.getItem('att_token'); } catch (e) {}
+const LINK_K = (new URLSearchParams(location.search).get('k') || (/^[A-Za-z0-9-]*$/.test(TPL_K) ? TPL_K : '')).replace(/[^A-Za-z0-9-]/g, '');
+if (LINK_K) { T = LINK_K; try { localStorage.setItem('att_token', T); } catch (e) {} }
+
+/* ---------- helpers ---------- */
+function $(id) { return document.getElementById(id); }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function toast(m, ms) { const d = document.createElement('div'); d.className = 'toast'; d.textContent = m; document.body.appendChild(d); setTimeout(() => d.remove(), ms || 3500); }
+function busy(b, txt) { $('loader').classList.toggle('hide', !b); $('loaderTxt').textContent = txt || 'Please wait… / कृपया रुकें…'; }
+function call(fn, ...args) {
+  const fail = m => {
+    if (m.indexOf('SESSION_EXPIRED') >= 0) showLogin('You are logged out. Ask your manager for a new link.');
+    return new Error(m.replace(/^Error:\s*/, '').replace('SESSION_EXPIRED', 'Logged out'));
+  };
+  if (USE_FETCH) {
+    return fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: fn, args: args }) })
+      .then(r => r.json()).catch(() => { throw new Error('No internet / server not reachable. Try again.'); })
+      .then(j => { if (!j.ok) throw fail(j.error); return j.data; });
+  }
+  if (!(window.google && google.script)) return Promise.reject(new Error('Set API_URL at the top of the page script.'));
+  return new Promise((res, rej) => google.script.run.withSuccessHandler(res).withFailureHandler(e => rej(fail((e && e.message) || String(e))))[fn](...args));
+}
+async function run(p, txt) { busy(true, txt); try { return await p; } catch (e) { toast(e.message, 5000); throw e; } finally { busy(false); } }
+function openWA(url) { if (url) window.open(url, '_blank'); }
+function deviceLabel() { return (navigator.userAgent.match(/\(([^)]+)\)/) || [, 'phone'])[1].slice(0, 70); }
+function saveToken(t) { T = t; try { localStorage.setItem('att_token', t); } catch (e) {} }
+
+/* ---------- login ---------- */
+function showLogin(msg) {
+  stopCam(); stopKiosk(); T = null; try { localStorage.removeItem('att_token'); } catch (e) {}
+  $('appV').classList.add('hide'); $('loginV').classList.remove('hide');
+  $('loginErr').classList.toggle('hide', !msg); $('loginErr').textContent = msg || '';
+}
+async function doLogin() {
+  const r = await run(call('login', $('lid').value.trim(), $('lpin').value.trim(), deviceLabel()));
+  saveToken(r.token); start();
+}
+function logout() { if (!confirm('Log out this phone? You will need a new link from your manager.')) return; if (T) call('logout', T).catch(() => {}); showLogin(); }
+async function start() {
+  B = await run(call('boot', T), 'Opening… / खुल रहा है…');
+  $('loginV').classList.add('hide'); $('appV').classList.remove('hide');
+  $('hName').textContent = B.me.Name; $('hSub').textContent = B.company + ' · ' + B.me.EmpID;
+  const mgr = ['manager','admin'].includes(B.me.Role), marker = mgr || ['guard','supervisor'].includes(B.me.Role);
+  $('navTeam').classList.toggle('hide', !marker);
+  $('pendBadge').textContent = B.pending ? ' (' + B.pending + ')' : '';
+  ['ap','tm','ad'].forEach(x => $('mb-' + x).classList.toggle('hide', !mgr));
+  $('empCard').classList.toggle('hide', B.me.Role !== 'admin');
+  $('pinCard').classList.toggle('hide', !mgr);
+  calYM = B.today.slice(0, 7); calEmp = null;
+  $('tmDate').value = B.today; $('ioFrom').value = B.today.slice(0, 8) + '01'; $('ioTo').value = B.today;
+  $('rFrom').value = B.today; $('rTo').value = B.today; reqForm();
+  $('meCard').innerHTML = `<h3>${esc(B.me.Name)}</h3><div class="muted">ID ${esc(B.me.EmpID)} · ${esc(B.me.Role)}<br>Site: ${esc(B.me.Site)} · Shift ${B.me.ShiftStart ? esc(B.me.ShiftStart) + '–' + esc(B.me.ShiftEnd) : 'Flexible'}<br>Weekly off: ${esc(B.me.WeeklyOff)} · Manager: ${esc(B.me.ManagerID || '-')}<br>Face enrolled: ${B.me.FaceEnrolled ? 'Yes ✓' : 'No'}</div>`;
+  loadModels().catch(() => {});
+  $('dMonth').value = B.today.slice(0, 7);
+  if (B.me.Role === 'guard' || B.me.Role === 'supervisor') { tab('team'); } else tab('home');
+}
+window.onload = async () => {
+  if (T) { try { await start(); return; } catch (e) { /* token bad; fall through to code */ } }
+  if (SETUP_CODE) {
+    try { const r = await run(call('redeemCode', SETUP_CODE, deviceLabel()), 'Setting up your phone…'); saveToken(r.token); await start(); toast('Phone set up ✓ Add this page to your Home screen.', 6000); }
+    catch (e) { showLogin(e.message); }
+  } else showLogin();
+};
+
+/* ---------- tabs ---------- */
+function tab(t) {
+  ['home','punch','cal','req','team','me'].forEach(x => $('t-' + x).classList.toggle('hide', x !== t));
+  document.querySelectorAll('nav a').forEach(a => a.classList.toggle('on', a.dataset.t === t));
+  stopCam(); stopKiosk();
+  if (t === 'home') loadDash();
+  if (t === 'punch') renderPunch();
+  if (t === 'cal') loadCal();
+  if (t === 'req') loadMyReq();
+  if (t === 'team') mTab(['manager','admin'].includes(B.me.Role) ? 'ap' : 'sc');
+}
+function mTab(t) {
+  ['ap','tm','sc','ad'].forEach(x => { $('m-' + x).classList.toggle('hide', x !== t); $('mb-' + x).classList.toggle('o', x !== t); });
+  stopCam(); stopKiosk();
+  if (t === 'ap') loadApprovals();
+  if (t === 'tm') loadTeam();
+  if (t === 'sc') { facing = 'environment'; startCam('vid2'); faceIdx = null; call('faceIndex', T).then(x => faceIdx = x).catch(() => {}); $('scBtns').innerHTML = ''; $('scMsg').textContent = 'Tap “Start auto-scan”.'; }
+  if (t === 'ad') loadAdmin();
+}
+
+/* ---------- clock ---------- */
+setInterval(() => { const d = new Date(); $('clock').textContent = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }); $('pDate').textContent = d.toDateString(); }, 1000);
+
+/* ---------- face engine ---------- */
+function loadModels() {
+  if (modelsReady) return Promise.resolve();
+  if (modelsLoading) return modelsLoading;
+  if (typeof faceapi === 'undefined') return Promise.reject(new Error('Face library did not load. Check internet and reopen the app.'));
+  modelsLoading = Promise.all([
+    faceapi.nets.ssdMobilenetv1.loadFromUri(MODEL_URL),
+    faceapi.nets.faceLandmark68Net.loadFromUri(MODEL_URL),
+    faceapi.nets.faceRecognitionNet.loadFromUri(MODEL_URL)
+  ]).then(() => { modelsReady = true; }).catch(e => { modelsLoading = null; throw new Error('Could not load face models. Check internet.'); });
+  return modelsLoading;
+}
+async function startCam(vidId) {
+  stopCam();
+  curVid = vidId;
+  const v = $(vidId);
+  v.classList.toggle('mirror', facing === 'user');
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: facing, width: { ideal: 640 }, height: { ideal: 480 } }, audio: false });
+    v.srcObject = stream;
+    await v.play().catch(() => {});
+    camFail = false; camBanner(vidId, '');
+  } catch (e) { camFail = true; camBanner(vidId, camReason(e)); }
+}
+/* ---- why the live camera failed, in plain words ---- */
+function camReason(e) {
+  const n = (e && e.name) || '';
+  if (!window.isSecureContext) return 'This page is not on https://. Open the GitHub Pages link (https://…github.io/…).';
+  if (window.google && google.script && google.script.run) return 'Google\'s own app link blocks the live camera. Use the GitHub Pages link instead, or use the button below.';
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return 'This browser has no live camera support. Open the link in Chrome (Android) or Safari (iPhone).';
+  if (n === 'NotAllowedError' || n === 'SecurityError') return 'Camera permission is OFF. Tap the 🔒 lock icon next to the address → Permissions → Camera → Allow, then reload. In WhatsApp, tap ⋮ → "Open in Chrome" first.';
+  if (n === 'NotReadableError' || n === 'AbortError') return 'Another app is using the camera. Close it (WhatsApp call, camera app) and reload.';
+  if (n === 'NotFoundError' || n === 'OverconstrainedError') return 'No camera found on this device.';
+  return 'Live camera not available (' + (n || e) + ').';
+}
+/* shows the reason + a backup button that opens the phone's normal camera app */
+function camBanner(vidId, msg) {
+  const v = $(vidId); if (!v) return;
+  let b = $('cb_' + vidId);
+  if (!b) { b = document.createElement('div'); b.id = 'cb_' + vidId; b.className = 'cambanner'; v.parentNode.parentNode.insertBefore(b, v.parentNode.nextSibling); }
+  v.parentNode.classList.toggle('hide', !!msg);
+  b.classList.toggle('hide', !msg);
+  b.innerHTML = msg ? `<b>📷 Live camera blocked</b><div>${esc(msg)}</div><div class="muted" style="margin-top:6px">No problem: the punch button will open your phone's camera to take a selfie instead. / बटन दबाने पर फ़ोन का कैमरा खुलेगा, सेल्फ़ी लें।</div>` : '';
+}
+/* backup: phone camera app via file input (works everywhere, even inside Google's frame) */
+let camFail = false, pickedImg = null;
+function pickPhoto(front) {
+  return new Promise((res, rej) => {
+    const i = document.createElement('input');
+    i.type = 'file'; i.accept = 'image/*'; i.setAttribute('capture', front ? 'user' : 'environment');
+    i.style.display = 'none'; document.body.appendChild(i);
+    i.onchange = () => {
+      const f = i.files && i.files[0]; i.remove();
+      if (!f) return rej(new Error('No photo taken'));
+      const img = new Image(); img.onload = () => res(img); img.onerror = () => rej(new Error('Could not read photo'));
+      img.src = URL.createObjectURL(f);
+    };
+    i.click();
+  });
+}
+function flipCam() { facing = facing === 'user' ? 'environment' : 'user'; if (curVid) startCam(curVid); }
+function stopCam() { if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; } }
+async function videoReady(v) {
+  for (let i = 0; i < 40 && !(v.readyState >= 2 && v.videoWidth > 0); i++) await new Promise(r => setTimeout(r, 150));
+  if (!v.videoWidth) throw new Error('Camera not ready. Allow camera and try again.');
+}
+function ring(id, state) { const r = $(id); if (r) r.className = 'ring ' + (state || ''); }
+/** returns up to n good face descriptors from the live video */
+async function grabFaces(vidId, n, ringId) {
+  if (camFail) {
+    const imgP = pickPhoto(vidId !== 'vid2');   // must open inside the tap, before any await
+    busy(false);
+    const img = await imgP; pickedImg = img;
+    busy(true, 'Checking face… / चेहरा जाँच रहे हैं…');
+    await loadModels();
+    const det = await faceapi.detectSingleFace(img, new faceapi.SsdMobilenetv1Options({ minConfidence: 0.4 })).withFaceLandmarks().withFaceDescriptor();
+    if (!det) throw new Error('No face in the photo. Take it again: face the light, no cap/mask. / फिर से फ़ोटो लें');
+    return [det.descriptor];
+  }
+  pickedImg = null;
+  await loadModels();
+  const v = $(vidId); await videoReady(v);
+  const out = [], opts = new faceapi.SsdMobilenetv1Options({ minConfidence: 0.4 });
+  for (let i = 0; i < n * 4 && out.length < n; i++) {
+    const det = await faceapi.detectSingleFace(v, opts).withFaceLandmarks().withFaceDescriptor();
+    if (det && det.detection.box.width > 60) { out.push(det.descriptor); ring(ringId, 'ok'); }
+    else { ring(ringId, 'bad'); await new Promise(r => setTimeout(r, 200)); }
+  }
+  if (!out.length) { ring(ringId, 'bad'); throw new Error('No face seen. Come closer, face the light, remove cap/mask. / चेहरा कैमरे के सामने लाएँ'); }
+  return out;
+}
+function bestDist(descs, faces) {
+  let best = 9;
+  descs.forEach(d => faces.forEach(f => { const x = faceapi.euclideanDistance(d, f); if (x < best) best = x; }));
+  return best;
+}
+
+/* ---------- GPS ---------- */
+function getPos() {
+  return new Promise((res, rej) => {
+    if (!navigator.geolocation) return rej(new Error('GPS not supported'));
+    navigator.geolocation.getCurrentPosition(p => res(p.coords), () => rej(new Error('Location is off. Turn on GPS/Location and allow it. / लोकेशन चालू करें')), { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 });
+  });
+}
+
+/* ---------- punch screen ---------- */
+const LBL = { IN: 'Punch IN / अंदर', OUT: 'Punch OUT / बाहर' };
+function labelOf(t) { return t === 'IN' ? 'IN' : t === 'OUT' ? 'OUT' : t; }
+function faceMode() { return String(B.settings.FaceMode || 'PHOTO+MATCH').toUpperCase(); }
+function snapPhoto(vidId) {
+  const v = camFail && pickedImg ? pickedImg : $(vidId);
+  const vw = v && (v.videoWidth || v.naturalWidth), vh = v && (v.videoHeight || v.naturalHeight);
+  if (!vw) return null;
+  const w = 360, h = Math.round(vh * w / vw), c = document.createElement('canvas');
+  c.width = w; c.height = h; const x = c.getContext('2d'); x.drawImage(v, 0, 0, w, h);
+  x.fillStyle = 'rgba(0,0,0,.55)'; x.fillRect(0, h - 22, w, 22); x.fillStyle = '#fff'; x.font = '13px sans-serif';
+  x.fillText(new Date().toLocaleString(), 6, h - 7);
+  return c.toDataURL('image/jpeg', 0.7);
+}
+function renderPunch() {
+  const list = B.todayPunches, next = list.length % 2 === 0 ? 'IN' : 'OUT', mode = faceMode();
+  $('todayList').innerHTML = list.length ? list.map(p => `<div class="it"><b>${esc(p.Time)}</b> · <span class="pill ${p.Type === 'IN' ? 'green' : 'red'}">${p.Type}</span> ${p.Flag ? '<span class="muted">' + esc(p.Flag) + '</span>' : ''} <span class="muted">${esc(p.Site || '')}</span></div>`).join('') +
+    `<div class="it"><b>Worked today: ${hm(B.todaySummary.worked)}</b> <span class="muted">(${list.length} punches)</span></div>` : 'No punches yet. You can punch IN/OUT as many times as you need.';
+  $('pStatus').innerHTML = list.length % 2 ? '<span class="pill green">Inside / अंदर</span>' : list.length ? '<span class="pill grey">Outside / बाहर</span>' : 'Not punched in yet';
+  $('punchBtns').innerHTML = `<button class="full huge ${next === 'IN' ? 'g' : 'r'}" onclick="doPunch()">${LBL[next]}</button>`;
+  const missing = B.missing || [];
+  $('missBox').classList.toggle('hide', !missing.length);
+  $('missBox').innerHTML = missing.length ? `<b>⚠ Missing punch on ${missing.map(esc).join(', ')}</b><div class="muted">An odd number of punches means one IN or OUT was missed. / एक पंच छूट गया है</div><button class="full y" onclick="fixMissing('${esc(missing[0])}')">Fix ${esc(missing[0])} → request manager</button>` : '';
+  const cam = mode !== 'OFF', can = mode !== 'PHOTO+MATCH' || B.me.FaceEnrolled;
+  $('vidwrap').classList.toggle('hide', !cam || !can);
+  $('faceMsg').textContent = !cam ? '' : can ? 'Look at the camera and tap the button. / कैमरे में देखें और बटन दबाएँ' : 'Your face is not enrolled yet. Ask your manager. / मैनेजर से फ़ेस रजिस्टर करवाएँ';
+  $('punchBtns').classList.toggle('hide', cam && !can);
+  if (cam && can) { facing = 'user'; startCam('vid'); }
+}
+function hm(m) { m = Math.max(0, m | 0); return Math.floor(m / 60) + 'h ' + String(m % 60).padStart(2, '0') + 'm'; }
+function fixMissing(d) { tab('req'); $('rType').value = 'Missed Punch'; reqForm(); $('rFrom').value = d; $('rReason').value = 'Forgot to punch'; $('rT1').focus(); }
+async function doPunch() {
+  const mode = faceMode();
+  busy(true, 'Checking face… / चेहरा जाँच रहे हैं…');
+  try {
+    let fd = null, photo = null;
+    if (mode !== 'OFF') {
+      const d = await grabFaces('vid', mode === 'PHOTO+MATCH' ? 3 : 1, 'ring1');
+      photo = snapPhoto('vid');
+      if (mode === 'PHOTO+MATCH') {
+        fd = bestDist(d, B.myFaces);
+        if (fd > B.settings.FaceThreshold) { ring('ring1', 'bad'); throw new Error('Face did not match (' + fd.toFixed(2) + '). Try again facing the light. If it keeps failing, ask your manager to re-enrol your face.'); }
+      }
+    }
+    busy(true, 'Getting location… / लोकेशन ले रहे हैं…');
+    const c = await getPos();
+    busy(true, 'Saving… / सेव हो रहा है…');
+    const r = await call('punch', T, c.latitude, c.longitude, c.accuracy, fd, photo, null);
+    toast('✓ ' + r.msg, 5000);
+    B = await call('boot', T); renderPunch();
+  } catch (e) { toast(e.message, 7000); $('faceMsg').textContent = e.message; }
+  finally { busy(false); }
+}
+
+/* ---------- dashboards ---------- */
+async function loadDash() {
+  const d = await run(call('dashboard', T, $('dMonth').value || B.today.slice(0, 7)));
+  const k = d.today, role = d.role, mgr = role === 'admin' || role === 'manager';
+  $('dTitle').textContent = role === 'admin' ? '🏢 Admin dashboard (company)' : role === 'manager' ? '👥 Manager dashboard (my team)' : '👤 My dashboard';
+  const tile = (n, l, c, click) => `<div class="kpi ${c || ''}" ${click ? 'onclick="' + click + '" style="cursor:pointer"' : ''}><b>${n}</b><span>${l}</span></div>`;
+  if (mgr) {
+    $('dKpi').innerHTML = tile(k.total, 'Staff') + tile(k.inside, 'Inside now', 'g') + tile(k.present, 'Came today', 'g') + tile(k.notIn, 'Not in yet', 'r') +
+      tile(k.leave, 'On leave/WFH', 'b') + tile(k.late, 'Late today', 'y') + tile(d.missing.length, 'Missing punches', 'o') + tile(d.pending, 'Approvals pending', 'y', "tab('team')");
+    $('dActions').innerHTML = `<div class="row"><button onclick="tab('team')">✅ Approvals (${d.pending})</button><button class="o" onclick="tab('team');mTab('tm')">👥 Team today</button>${role === 'admin' ? '<button class="o" onclick="tab(\'team\');mTab(\'ad\')">⚙ Admin & links</button>' : ''}</div>`;
+  } else {
+    const r = d.rows[0] || {};
+    const st = B.todayPunches.length % 2 ? 'Inside' : B.todayPunches.length ? 'Outside' : 'Not in';
+    $('dKpi').innerHTML = tile(st, 'Today', B.todayPunches.length % 2 ? 'g' : '') + tile(r.hours || '00:00', 'Hours this month', 'g') + tile(r.green + r.yellow + r.orange || 0, 'Days present', 'g') +
+      tile(r.orange || 0, 'Missing punches', 'o', "tab('cal')") + tile(r.red || 0, 'Absent', 'r') + tile(r.blue || 0, 'Leave/WFH', 'b') + tile((r.attPct || 0) + '%', 'Attendance') + tile(d.myReqPending, 'My requests pending', 'y', "tab('req')");
+    $('dActions').innerHTML = `<div class="row"><button class="g huge" onclick="tab('punch')">⏱ Punch now</button><button class="o" onclick="tab('req')">📝 Leave / request</button></div>`;
+  }
+  // trend bars
+  const past = d.trend.filter(x => x.date <= B.today), max = Math.max(1, ...past.map(x => x.present + x.absent));
+  $('dTrend').innerHTML = past.map(x => `<div class="bar" title="${x.date}: ${x.present} present, ${x.absent} absent"><div class="bA" style="height:${x.absent / max * 100}%"></div><div class="bP" style="height:${x.present / max * 100}%"></div><span>${+x.date.slice(8)}</span></div>`).join('');
+  $('dTrendC').classList.toggle('hide', !mgr);
+  // missing
+  $('dMiss').innerHTML = d.missing.length ? d.missing.map(x => `<div class="it"><b>${esc(x.Name)}</b> · ${esc(x.date)} ${mgr ? '' : `<button class="y" style="padding:6px 10px;font-size:13px" onclick="fixMissing('${esc(x.date)}')">Fix</button>`}</div>`).join('') : '<span class="muted">None 👍</span>';
+  // table
+  $('dTableT').textContent = mgr ? 'Monthly summary: tap a name for their calendar' : 'This month';
+  $('dTable').innerHTML = '<tr><th>Name</th><th>Present</th><th>Hours</th><th>Short/Late</th><th>Missing</th><th>Absent</th><th>Leave</th><th>Att %</th></tr>' +
+    d.rows.map(r => `<tr onclick="calEmp='${esc(r.EmpID)}';tab('cal')" style="cursor:pointer"><td><b>${esc(r.Name)}</b></td><td>${r.green + r.yellow + r.orange}</td><td>${esc(r.hours)}</td><td>${r.yellow}</td><td>${r.orange ? '<span class="pill orange">' + r.orange + '</span>' : 0}</td><td>${r.red ? '<span class="pill red">' + r.red + '</span>' : 0}</td><td>${r.blue}</td><td>${r.attPct}%</td></tr>`).join('');
+}
+
+/* ---------- calendar ---------- */
+function calMove(n) { const [y, m] = calYM.split('-').map(Number); const d = new Date(y, m - 1 + n, 1); calYM = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); loadCal(); }
+async function loadCal() {
+  const r = await run(call('monthView', T, calEmp, calYM));
+  const [y, m] = calYM.split('-').map(Number);
+  $('calTitle').textContent = new Date(y, m - 1, 1).toLocaleDateString([], { month: 'long', year: 'numeric' });
+  $('calWho').innerHTML = esc(r.emp.Name) + (calEmp ? ' · <a href="#" onclick="calEmp=null;loadCal();return false">back to mine</a>' : '');
+  let h = ['S','M','T','W','T','F','S'].map(x => `<div class="h">${x}</div>`).join('');
+  for (let i = 0; i < r.firstDow; i++) h += '<div></div>';
+  window._days = r.days;
+  r.days.forEach((d, i) => h += `<div class="d ${d.color} ${d.date === B.today ? 'today' : ''}" onclick="showDay(${i})">${+d.date.slice(8)}</div>`);
+  $('cal').innerHTML = h;
+  const s = r.summary; $('calSum').textContent = `Full ${s.green} · Short/late ${s.yellow} · Missing punch ${s.orange} · Leave/WFH ${s.blue} · Absent ${s.red} · Off ${s.grey} · Total ${r.totalHours} hrs`;
+  $('dayCard').classList.add('hide');
+}
+function showDay(i) {
+  const d = window._days[i];
+  $('dayCard').classList.remove('hide');
+  $('dayCard').innerHTML = `<h3>${new Date(d.date + 'T12:00').toDateString()}</h3>${d.status ? '<span class="pill ' + d.color + '">' + esc(d.status) + '</span>' : ''} ${d.note ? '<span class="pill blue">' + esc(d.note) + '</span>' : ''}<div class="list" style="margin-top:8px">${d.punches.length ? d.punches.map(p => `<div class="it"><b>${esc(p.Time)}</b> · <span class="pill ${p.Type === 'IN' ? 'green' : 'red'}">${p.Type}</span> ${p.Flag ? '<span class="muted">' + esc(p.Flag) + '</span>' : ''} ${p.MarkedBy ? '<span class="muted">(by ' + esc(p.MarkedBy) + ')</span>' : ''} ${p.Photo ? '<a href="' + esc(p.Photo) + '" target="_blank">📷 photo</a>' : ''}</div>`).join('') + `<div class="it"><b>Worked: ${esc(d.worked)}</b> · ${d.count} punches</div>` : '<span class="muted">No punches</span>'}</div>${d.color === 'orange' ? `<button class="full y" onclick="fixMissing('${esc(d.date)}')">Fix missing punch</button>` : ''}`;
+}
+
+/* ---------- requests ---------- */
+function reqForm() {
+  const t = $('rType').value, gp = t === 'Gate Pass', mp = t === 'Missed Punch', single = gp || mp || t === 'Half Day Leave';
+  $('toWrap').classList.toggle('hide', single);
+  $('timeWrap').classList.toggle('hide', !(gp || mp));
+  $('lFrom').textContent = single ? 'Date' : 'From date';
+  $('lt1').textContent = mp ? 'Missed punch time' : 'Out time'; $('lt2').textContent = mp ? '2nd missed time (optional)' : 'Back time';
+}
+async function sendReq() {
+  const t = $('rType').value, single = ['Gate Pass', 'Missed Punch', 'Half Day Leave'].includes(t);
+  const r = await run(call('submitRequest', T, { Type: t, FromDate: $('rFrom').value, ToDate: single ? $('rFrom').value : $('rTo').value, FromTime: $('rT1').value, ToTime: $('rT2').value, Reason: $('rReason').value }));
+  toast('Request saved ✓ Opening WhatsApp…'); $('rReason').value = '';
+  openWA(r.wa); loadMyReq();
+}
+async function loadMyReq() {
+  const l = await run(call('myRequests', T));
+  $('myReq').innerHTML = l.length ? l.map(r => `<div class="it"><b>${esc(r.Type)}</b> · ${esc(r.FromDate)}${r.ToDate && r.ToDate !== r.FromDate ? ' → ' + esc(r.ToDate) : ''} ${r.FromTime ? esc(r.FromTime) + '–' + esc(r.ToTime) : ''}<br><span class="pill ${r.Status === 'Approved' ? 'green' : r.Status === 'Rejected' ? 'red' : 'yellow'}">${esc(r.Status)}</span> <span class="muted">${esc(r.Reason)}${r.Comment ? ' · ' + esc(r.Comment) : ''}</span></div>`).join('') : '<span class="muted">No requests yet</span>';
+}
+
+/* ---------- manager ---------- */
+async function loadApprovals() {
+  const l = await run(call('pendingApprovals', T));
+  $('pendBadge').textContent = l.length ? ' (' + l.length + ')' : '';
+  $('apList').innerHTML = l.length ? l.map(r => `<div class="it"><b>${esc(r.Name)}</b> · ${esc(r.Type)}<br>${esc(r.FromDate)}${r.ToDate && r.ToDate !== r.FromDate ? ' → ' + esc(r.ToDate) : ''} ${r.FromTime ? esc(r.FromTime) + '–' + esc(r.ToTime) : ''}<div class="muted">${esc(r.Reason)}</div><div class="row" style="margin-top:6px"><button class="g" onclick="act('${esc(r.ReqID)}','Approved')">Approve</button><button class="r" onclick="act('${esc(r.ReqID)}','Rejected')">Reject</button></div></div>`).join('') : '<span class="muted">Nothing pending 🎉</span>';
+}
+async function act(id, st) {
+  const c = st === 'Rejected' ? (prompt('Reason for rejecting (optional)') || '') : '';
+  const r = await run(call('actRequest', T, id, st, c));
+  toast(r.msg); if (confirm('Send WhatsApp update to the employee?')) openWA(r.wa);
+  loadApprovals();
+}
+async function loadTeam() {
+  const l = await run(call('teamToday', T, $('tmDate').value));
+  const inside = l.filter(x => x.inside).length;
+  $('tmSum').textContent = `${l.length} people · ${inside} inside now`;
+  $('tmList').innerHTML = l.map(x => `<div class="it" onclick="calEmp='${esc(x.EmpID)}';tab('cal')" style="cursor:pointer"><b>${esc(x.Name)}</b> ${x.status ? '<span class="pill ' + (x.color || 'grey') + '">' + esc(x.status) + '</span>' : ''} ${x.inside ? '<span class="pill green">Inside</span>' : ''}<div class="muted">${esc(x.times || 'No punches')}${x.times ? ' · worked ' + esc(x.worked) : ''}</div></div>`).join('');
+}
+
+/* ---------- gate kiosk (auto face recognition) ---------- */
+function toggleKiosk() { kioskOn ? stopKiosk() : startKiosk(); }
+function startKiosk() { kioskOn = true; $('kioskBtn').textContent = '⏸ Stop auto-scan'; $('kioskBtn').className = 'r'; scanned = null; $('scBtns').innerHTML = ''; kioskLoop(); }
+function stopKiosk() { kioskOn = false; clearTimeout(kioskTimer); const b = $('kioskBtn'); if (b) { b.textContent = '▶ Start auto-scan'; b.className = 'g'; } }
+async function kioskLoop(manual) {
+  if (!kioskOn && !manual) return;
+  if (camFail && !manual) {
+    kioskOn = false; stopKiosk();
+    $('scMsg').innerHTML = '<button class="full huge" onclick="kioskLoop(true)">📷 Take worker photo</button>';
+    return;
+  }
+  try {
+    if (!faceIdx) { $('scMsg').textContent = 'Loading staff faces…'; faceIdx = await call('faceIndex', T); }
+    $('scMsg').textContent = 'Looking for a face… / चेहरा दिखाएँ';
+    const d = await grabFaces('vid2', 2, 'ring2');
+    let best = null;
+    faceIdx.forEach(p => { const dist = bestDist(d, p.faces); if (!best || dist < best.dist) best = { p: p, dist: dist }; });
+    if (best && best.dist <= B.settings.FaceThreshold) {
+      kioskOn = false; showMatch(best); return;
+    }
+    $('scMsg').textContent = 'Face not recognised. Come closer. / पहचान नहीं हुई';
+  } catch (e) { $('scMsg').textContent = e.message; }
+  finally { if (manual) busy(false); }
+  if (manual || camFail) { $('scMsg').innerHTML += '<button class="full huge" onclick="kioskLoop(true)">📷 Take worker photo</button>'; return; }
+  kioskTimer = setTimeout(kioskLoop, 900);
+}
+function showMatch(best) {
+  scanned = best; scanned.photo = snapPhoto('vid2'); ring('ring2', 'ok');
+  const next = best.p.count % 2 === 0 ? 'IN' : 'OUT';
+  $('scMsg').innerHTML = `<div class="who">${esc(best.p.name)}</div><span class="muted">${esc(best.p.id)} · match ${(100 - best.dist * 100).toFixed(0)}%</span>`;
+  $('scBtns').innerHTML = `<button class="full huge ${next === 'IN' ? 'g' : 'r'}" onclick="markWorker()">${LBL[next]}</button><button class="full o" onclick="resumeKiosk()">Not me / Next person</button>`;
+  clearTimeout(kioskTimer); kioskTimer = setTimeout(resumeKiosk, 15000);
+}
+function resumeKiosk() { $('scBtns').innerHTML = ''; ring('ring2', ''); startKiosk(); }
+async function markWorker() {
+  clearTimeout(kioskTimer);
+  busy(true, 'Saving… / सेव हो रहा है…');
+  try {
+    const c = await getPos();
+    const r = await call('punch', T, c.latitude, c.longitude, c.accuracy, scanned.dist, scanned.photo, scanned.p.id);
+    toast('✓ ' + r.msg, 5000); faceIdx = null;
+    $('scMsg').innerHTML = '<div class="who" style="color:var(--g)">✓ ' + esc(r.msg) + '</div>';
+    $('scBtns').innerHTML = ''; setTimeout(resumeKiosk, 2500);
+  } catch (e) { toast(e.message, 6000); }
+  finally { busy(false); }
+}
+
+/* ---------- admin ---------- */
+let EMPS = [];
+async function loadAdmin() {
+  EMPS = await run(call('listEmployees', T));
+  const opts = EMPS.map(e => `<option value="${esc(e.EmpID)}">${esc(e.Name)} (${esc(e.EmpID)})${e.FaceEnrolled ? ' ✓face' : ''}</option>`).join('');
+  $('enEmp').innerHTML = opts; $('lnEmp').innerHTML = opts;
+  $('edSel').innerHTML = '<option value="">+ Add new employee</option>' + EMPS.map(e => `<option value="${esc(e.EmpID)}">${esc(e.Name)} (${esc(e.EmpID)})</option>`).join('');
+  enDesc = []; $('enN').textContent = 0; facing = 'environment'; startCam('vid3');
+  loadLinks();
+}
+async function loadLinks() {
+  const l = await call('allLinks', T);
+  $('lkList').innerHTML = l.map(x => `<div class="it"><b>${esc(x.Name)}</b> <span class="pill ${x.Role === 'admin' ? 'b2' : x.Role === 'manager' ? 'blue' : 'grey'}">${esc(x.Role)}</span> ${x.hasLink ? '<span class="pill green">link active</span>' : ''}<div class="muted">${x.phones} phone(s) logged in${x.lastUsed ? ' · last used ' + esc(x.lastUsed) : ''}</div><div class="row" style="margin-top:6px"><button class="g" onclick="plink('${esc(x.EmpID)}',1)">WhatsApp link</button><button class="o" onclick="plink('${esc(x.EmpID)}',0)">Copy link</button></div></div>`).join('');
+}
+async function plink(id, wa) {
+  if (!confirm('Create a new personal link? Any older personal link for this person will stop working.')) return;
+  const r = await run(call('personalLink', T, id));
+  if (wa) openWA(r.wa);
+  else { try { await navigator.clipboard.writeText(r.url); toast('Link copied for ' + r.name); } catch (e) { prompt('Copy this link:', r.url); } }
+  loadLinks();
+}
+async function sendLink() {
+  const r = await run(call('createSetupLink', T, $('lnEmp').value));
+  $('lnOut').innerHTML = 'Link (works once): ' + esc(r.url);
+  openWA(r.wa);
+}
+async function revoke() {
+  const e = EMPS.find(x => x.EmpID === $('lnEmp').value);
+  if (!confirm('Log out all phones of ' + (e ? e.Name : '') + '?')) return;
+  toast(await run(call('revokeDevices', T, $('lnEmp').value)));
+}
+async function enCapture() {
+  busy(true, 'Capturing…');
+  try { const d = await grabFaces('vid3', 1, 'ring3'); enDesc.push(Array.from(d[0])); $('enN').textContent = enDesc.length; $('enMsg').textContent = enDesc.length + ' photo(s) done. ' + (enDesc.length < 5 ? 'Turn head slightly and capture again.' : 'Good. Tap Save.'); }
+  catch (e) { toast(e.message); } finally { busy(false); }
+}
+async function enSave() {
+  if (enDesc.length < 3) return toast('Capture at least 3 photos (5 is best)');
+  const id = $('enEmp').value;
+  toast(await run(call('enrollFace', T, id, enDesc)));
+  enDesc = []; $('enN').textContent = 0; $('enMsg').textContent = 'Saved ✓ Tap “Test match” to check.';
+  faceIdx = null; if (id === B.me.EmpID) B = await call('boot', T);
+  loadAdminLists();
+}
+async function loadAdminLists() { EMPS = await call('listEmployees', T); }
+async function enTest() {
+  busy(true, 'Testing…');
+  try {
+    const d = await grabFaces('vid3', 2, 'ring3'), idx = await call('faceIndex', T);
+    let best = null; idx.forEach(p => { const x = bestDist(d, p.faces); if (!best || x < best.dist) best = { p: p, dist: x }; });
+    const ok = best && best.dist <= B.settings.FaceThreshold;
+    $('enMsg').innerHTML = best ? `${ok ? '✅' : '❌'} Closest: <b>${esc(best.p.name)}</b> · distance ${best.dist.toFixed(2)} (needs ≤ ${B.settings.FaceThreshold})` : 'No enrolled faces yet';
+  } catch (e) { toast(e.message); } finally { busy(false); }
+}
+function edLoad() {
+  const e = EMPS.find(x => x.EmpID === $('edSel').value) || { EmpID: '', Name: '', Phone: '', Role: 'employee', ManagerID: '', Site: 'Office', ShiftStart: '', ShiftEnd: '', WeeklyOff: 'Sun', Active: true };
+  $('edId').value = e.EmpID; $('edId').disabled = !!e.EmpID; $('edName').value = e.Name; $('edPhone').value = e.Phone; $('edRole').value = e.Role;
+  $('edMgr').value = e.ManagerID; $('edSite').value = e.Site; $('edS').value = e.ShiftStart; $('edE').value = e.ShiftEnd; $('edOff').value = e.WeeklyOff; $('edAct').value = e.Active ? '1' : '0';
+  $('pinWrap').classList.toggle('hide', !!e.EmpID);
+}
+async function edSave() {
+  const m = await run(call('saveEmployee', T, { EmpID: $('edId').value, Name: $('edName').value, Phone: $('edPhone').value, Role: $('edRole').value, ManagerID: $('edMgr').value, Site: $('edSite').value, ShiftStart: $('edS').value, ShiftEnd: $('edE').value, WeeklyOff: $('edOff').value, Active: $('edAct').value === '1', Pin: $('edPin').value }));
+  toast(m); loadAdmin();
+}
+async function edReset() { if (!$('edSel').value) return toast('Pick an employee'); toast(await run(call('resetPin', T, $('edSel').value, '1234'))); }
+async function buildIO() { toast(await run(call('buildInOutApp', T, $('ioFrom').value, $('ioTo').value)), 5000); }
+async function chgPin() { toast(await run(call('changePin', T, $('op').value, $('np').value))); $('op').value = $('np').value = ''; }
+</script>
+</body>
+</html>
