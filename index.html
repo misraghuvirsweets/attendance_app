@@ -245,7 +245,10 @@ try { T = localStorage.getItem('att_token'); } catch (e) {}
 let DID = '';
 try { DID = localStorage.getItem('att_did') || ''; if (!DID) { DID = (crypto.randomUUID ? crypto.randomUUID() : (Date.now().toString(36) + Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2))); localStorage.setItem('att_did', DID); } } catch (e) { DID = 'nostore-' + Math.random().toString(36).slice(2); }
 const LINK_K = (new URLSearchParams(location.search).get('k') || (/^[A-Za-z0-9-]*$/.test(TPL_K) ? TPL_K : '')).replace(/[^A-Za-z0-9-]/g, '');
-if (LINK_K) { T = LINK_K; try { localStorage.setItem('att_token', T); } catch (e) {} }
+let PREV_T = null;   // if this phone already had a login (e.g. admin testing a link), keep it safe
+if (LINK_K && LINK_K !== T) { PREV_T = T; T = LINK_K; }
+const PAGE_URL = location.origin + location.pathname;
+function cleanUrl() { try { if (location.search) history.replaceState(null, '', location.pathname); } catch (e) {} }
 
 /* ---------- helpers ---------- */
 function $(id) { return document.getElementById(id); }
@@ -255,8 +258,8 @@ function busy(b, txt) { $('loader').classList.toggle('hide', !b); $('loaderTxt')
 function call(fn, ...args) {
   if (T && args[0] === T) args[0] = T + '|' + DID;   // token is always sent with this phone's id
   const fail = m => {
-    if (m.indexOf('PHONE_LOCKED') >= 0) { showLogin('🔒 ' + m.replace(/^.*PHONE_LOCKED:\s*/, '') + ' / यह लिंक दूसरे फ़ोन पर लॉक है, एडमिन से "Reset phone" करवाएँ।'); return new Error('Locked to another phone'); }
-    if (m.indexOf('SESSION_EXPIRED') >= 0) showLogin('You are logged out. Ask your manager for a new link.');
+    if (m.indexOf('PHONE_LOCKED') >= 0) { if (PREV_T && T !== PREV_T) return new Error(m.replace(/^.*PHONE_LOCKED:\s*/, '')); showLogin('🔒 ' + m.replace(/^.*PHONE_LOCKED:\s*/, '') + ' / यह लिंक दूसरे फ़ोन पर लॉक है, एडमिन से "Reset phone" करवाएँ।'); return new Error('Locked to another phone'); }
+    if (m.indexOf('SESSION_EXPIRED') >= 0) { if (PREV_T && T !== PREV_T) return new Error('This link is old or was replaced by a newer one. Ask for a new link.'); showLogin('This link is old or you were logged out. Ask your manager for a new link. / नया लिंक मँगवाएँ'); }
     return new Error(m.replace(/^Error:\s*/, '').replace('SESSION_EXPIRED', 'Logged out'));
   };
   if (USE_FETCH) {
@@ -301,7 +304,16 @@ async function start() {
   if (marker && !mgr) tab('team'); else if (mgr) tab('home'); else tab('punch');
 }
 window.onload = async () => {
-  if (T) { try { await start(); return; } catch (e) { if (/locked/i.test(e.message)) return; } }
+  if (location.protocol === 'file:') { showLogin('Open the app from its https:// GitHub link, not as a file.'); return; }
+  if (!USE_FETCH && !(window.google && google.script)) { showLogin('Setup problem: API_URL is not set in index.html. Ask the admin.'); return; }
+  if (LINK_K && PREV_T) {   // a link opened on a phone that is already logged in
+    try { await start(); saveToken(T); cleanUrl(); return; }
+    catch (e) { T = PREV_T; saveToken(T); cleanUrl(); try { await start(); toast(e.message, 9000); } catch (x) { showLogin(e.message); } return; }
+  }
+  if (T) {
+    try { await start(); saveToken(T); cleanUrl(); return; }
+    catch (e) { if (/locked/i.test(e.message)) { try { localStorage.removeItem('att_token'); } catch (x) {} return; } }
+  }
   if (SETUP_CODE) {
     try { const r = await run(call('redeemCode', SETUP_CODE, deviceLabel(), DID), 'Setting up your phone…'); saveToken(r.token); await start(); toast('Phone set up ✓ Tap Me → Install app.', 6000); }
     catch (e) { showLogin(e.message); }
@@ -486,11 +498,11 @@ async function loadAdmin() {
 }
 async function loadLinks() {
   const l = await call('allLinks', T);
-  $('lkList').innerHTML = l.map(x => `<div class="it"><b>${esc(x.Name)}</b> <span class="pill ${x.Role === 'admin' ? 'b2' : x.Role === 'manager' ? 'blue' : 'grey'}">${esc(x.Role)}</span> ${x.hasLink ? '<span class="pill green">link active</span>' : ''}<div class="muted">${x.device ? '📱 ' + esc(x.device) : 'No phone registered yet'}${x.lastUsed ? ' · last used ' + esc(x.lastUsed) : ''}</div><div class="row" style="margin-top:6px"><button class="g" onclick="plink('${esc(x.EmpID)}',1)">WhatsApp link</button><button class="o" onclick="plink('${esc(x.EmpID)}',0)">Copy</button><button class="r" onclick="resetPhone('${esc(x.EmpID)}','${esc(x.Name)}')">Reset phone</button></div></div>`).join('');
+  $('lkList').innerHTML = l.map(x => `<div class="it"><b>${esc(x.Name)}</b> <span class="pill ${x.Role === 'admin' ? 'b2' : x.Role === 'manager' ? 'blue' : 'grey'}">${esc(x.Role)}</span> ${x.device ? '<span class="pill green">phone set ✓</span>' : x.waiting ? '<span class="pill yellow">link sent, not opened yet</span>' : '<span class="pill grey">no link</span>'}<div class="muted">${x.device ? '📱 ' + esc(x.device) : 'No phone registered yet'}${x.lastUsed ? ' · last used ' + esc(x.lastUsed) : ''}</div><div class="row" style="margin-top:6px"><button class="g" onclick="plink('${esc(x.EmpID)}',1)">WhatsApp link</button><button class="o" onclick="plink('${esc(x.EmpID)}',0)">Copy</button><button class="r" onclick="resetPhone('${esc(x.EmpID)}','${esc(x.Name)}')">Reset phone</button></div></div>`).join('');
 }
 async function plink(id, wa) {
-  if (!confirm('Create a new personal link? Any older personal link for this person will stop working.')) return;
-  const r = await run(call('personalLink', T, id));
+  if (!confirm('Create a new link for this person?\n\n• Their old link/phone will stop working.\n• Do NOT open this link on your own phone. Send it to them. It locks to the first phone that opens it.')) return;
+  const r = await run(call('personalLink', T, id, PAGE_URL));
   if (wa) openWA(r.wa);
   else { try { await navigator.clipboard.writeText(r.url); toast('Link copied for ' + r.name); } catch (e) { prompt('Copy this link:', r.url); } }
   loadLinks();
