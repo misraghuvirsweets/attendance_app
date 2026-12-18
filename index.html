@@ -61,12 +61,19 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:7px 4px;b
 #dTrendC{padding-bottom:26px}
 .b2{background:#6a3fb5}
 #dTable td,#dTable th{white-space:nowrap}
+.live{display:grid;grid-template-columns:1fr;gap:8px}
+.lv{border:1px solid #e6eaf0;border-radius:10px;padding:10px;cursor:pointer;display:grid;gap:4px}
+.lv:hover{background:#f6f8fb}
+.langBtn{background:transparent;border:1.5px solid rgba(255,255,255,.7);color:#fff;padding:6px 10px;font-size:13px;border-radius:20px}
+#slTable td,#slTable th{white-space:nowrap}
 .list .it{word-break:break-word}
 .legend{display:flex;flex-wrap:wrap;gap:4px 10px}
 @media (max-width:380px){body{font-size:14px}.row{flex-wrap:wrap}.row>*{min-width:120px}.big{font-size:28px}main{padding:10px}}
 /* tablet */
 @media (min-width:700px){
   .kpis{grid-template-columns:repeat(4,1fr)}
+  .live{grid-template-columns:1fr 1fr}
+  #t-home #dLiveC{grid-column:1/-1}
   #t-home .kpis,#t-home .dash-head,#t-home .wide,#t-home #dActions{grid-column:1/-1}
   main{max-width:900px;padding:20px 20px 100px}
   section:not(.hide){display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
@@ -91,6 +98,9 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:7px 4px;b
   section#t-punch:not(.hide){grid-template-columns:1fr 1fr 1fr}
   #t-punch>.card:nth-child(2){grid-row:span 2}
   #tmList{grid-template-columns:1fr 1fr 1fr}
+  .live{grid-template-columns:repeat(3,1fr)}
+  .kpis{grid-template-columns:repeat(8,1fr)}
+  .kpi b{font-size:30px}
   #m-ap .card #apList{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}
   .toast{bottom:30px}
   #loginV main{max-width:420px;margin:8vh auto}
@@ -105,21 +115,23 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:7px 4px;b
 
 <!-- LOGIN -->
 <div id="loginV">
-  <header><div><b>Attendance</b><small>हाज़िरी ऐप</small></div></header>
+  <header><div><b>Attendance</b><small>हाज़िरी ऐप</small></div><button class="langBtn" onclick="toggleLang()">🌐 <span class="langTxt"></span></button></header>
   <main>
-    <div class="card" style="text-align:center">
-      <div style="font-size:54px">📲</div>
-      <h3>No password needed</h3>
-      <p>Ask your manager to send you <b>your app link on WhatsApp</b>. Open it once, and this phone stays logged in.</p>
-      <p class="muted">मैनेजर से WhatsApp पर अपना ऐप लिंक मँगवाएँ। एक बार खोलें, फिर हमेशा लॉग-इन रहेगा।</p>
+    <div class="card">
+      <div style="text-align:center;font-size:48px">📱</div>
+      <h3 style="text-align:center">Login with your mobile number</h3>
+      <label>Mobile number / मोबाइल नंबर</label><input id="lmob" type="tel" inputmode="numeric" maxlength="14" autocomplete="tel" placeholder="98XXXXXXXX">
+      <div id="lmPinW" class="hide"><label>PIN</label><input id="lmpin" class="pin" autocomplete="off" inputmode="numeric" maxlength="6" placeholder="••••"></div>
+      <button class="full g" onclick="doMobileLogin()">Login / लॉग इन</button>
+      <p class="muted">Only mobile numbers registered by the admin can log in. / सिर्फ़ रजिस्टर्ड नंबर से लॉग इन होगा।</p>
       <div id="loginErr" class="pill red hide" style="white-space:normal;padding:8px 12px"></div>
     </div>
     <div class="card">
+      <details><summary    <div class="card">
       <details><summary style="cursor:pointer;font-weight:600">Manager / Admin login</summary>
         <label>Employee ID</label><input id="lid" autocomplete="off" autocapitalize="characters" placeholder="EMP001">
         <label>PIN</label><input id="lpin" class="pin" autocomplete="off" inputmode="numeric" maxlength="6" placeholder="••••">
         <button class="full" onclick="doLogin()">Log in</button>
-        <p class="muted">🔒 Each login works only on this phone.</p>
       </details>
     </div>
   </main>
@@ -127,13 +139,15 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:7px 4px;b
 
 <!-- APP -->
 <div id="appV" class="hide">
-  <header><div><b id="hName"></b><small id="hSub"></small></div></header>
+  <header><div><b id="hName"></b><small id="hSub"></small></div><button class="langBtn" onclick="toggleLang()">🌐 <span class="langTxt"></span></button></header>
   <main>
     <!-- DASHBOARD -->
     <section id="t-home" class="hide">
-      <div class="card dash-head"><div class="row" style="align-items:center"><h3 id="dTitle" style="margin:0"></h3><input type="month" id="dMonth" style="max-width:170px;margin:0" onchange="loadDash()"></div></div>
+      <div class="card dash-head"><div class="row" style="align-items:center"><h3 id="dTitle" style="margin:0"></h3><input type="month" id="dMonth" style="max-width:170px;margin:0" onchange="loadDash()"><button class="o" style="flex:0;padding:9px 12px" onclick="try{localStorage.removeItem('att_dash')}catch(e){};loadDash()">↻</button></div><div class="muted" id="dUpd" style="margin-top:4px"></div></div>
       <div class="kpis" id="dKpi"></div>
+      <div class="card wide" id="dLiveC"><h3>🟢 Live today: who is in</h3><div class="live" id="dLive"></div></div>
       <div class="card" id="dActions"></div>
+      <div class="card hide" id="mySalC"><h3>💰 My salary this month</h3><div id="mySal"></div></div>
       <div class="card" id="dTrendC"><h3>Daily attendance</h3><div class="bars" id="dTrend"></div><div class="muted"><i class="pill green">&nbsp;</i> present &nbsp; <i class="pill red">&nbsp;</i> absent</div></div>
       <div class="card" id="dMissC"><h3>⚠ Missing punches (last 7 days)</h3><div id="dMiss" class="list"></div></div>
       <div class="card wide"><h3 id="dTableT">Monthly summary</h3><div style="overflow-x:auto"><table id="dTable"></table></div></div>
@@ -183,19 +197,39 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:7px 4px;b
       <div class="tabs">
         <button id="mb-ap" onclick="mTab('ap')">Approvals</button>
         <button id="mb-tm" class="o" onclick="mTab('tm')">Team</button>
-        <button id="mb-mk" class="o" onclick="mTab('mk')">Mark worker</button>
+        <button id="mb-mk" class="o" onclick="mTab('mk')">Manual entry</button>
+        <button id="mb-sl" class="o" onclick="mTab('sl')">Salary</button>
         <button id="mb-ad" class="o" onclick="mTab('ad')">Admin</button>
       </div>
       <div id="m-ap"><div class="card"><h3>Pending approvals</h3><div id="apList" class="list"></div></div></div>
       <div id="m-tm" class="hide"><div class="card"><div class="row"><input type="date" id="tmDate" onchange="loadTeam()"><button style="flex:0" onclick="loadTeam()">↻</button></div><div id="tmSum" class="muted"></div><div id="tmList" class="list"></div></div></div>
-      <div id="m-mk" class="hide"><div class="card"><h3>Mark workers without a phone</h3>
-        <p class="muted">Search the worker's name and tap IN or OUT. This phone must be at the shop. The record shows who marked it.</p>
+      <div id="m-mk" class="hide"><div class="card"><h3>Manual entry</h3>
+        <p class="muted">If someone could not punch on the machine, search the name and tap IN or OUT. It is saved at the current time and shows who entered it. For a past time, use a Missed Punch request.</p>
         <input id="wkSearch" placeholder="🔍 Search name / नाम खोजें" oninput="renderWorkers()">
         <div id="wkList" class="list"></div></div></div>
+      <div id="m-sl" class="hide"><div class="card">
+        <div class="row" style="align-items:center"><h3 style="margin:0">💰 Salary</h3><input type="month" id="slMonth" style="max-width:170px;margin:0" onchange="loadSalary()"><button style="flex:0" onclick="loadSalary()">↻</button></div>
+        <div id="slSum" class="kpis" style="margin-top:10px"></div>
+        <div class="muted" id="slRule"></div>
+        <div style="overflow-x:auto"><table id="slTable"></table></div>
+        <button class="full" onclick="writeSalary()">Write this month to “Salary” tab (for Accounts)</button>
+      </div></div>
       <div id="m-ad" class="hide">
         <div class="card" style="grid-column:1/-1"><h3>🔗 Personal links: a different link for every person</h3>
-          <p class="muted">🔒 Each link works on ONE phone only: the phone that opens it first. If someone changes phone, tap <b>Reset phone</b> and send a new link.</p>
+          <p class="muted">Every person has their own fixed link. It opens THEIR dashboard on any phone. <b>Open</b> lets you see their dashboard in a new tab. Use <b>New link</b> only if a link was leaked; that switches the old one off.</p>
+          <div id="lkInfo" class="muted" style="background:#eef4ff;border-radius:10px;padding:10px;margin-bottom:8px"></div>
           <div id="lkList" class="list"></div>
+        </div>
+        <div class="card"><h3>⬆ Import biometric machine data</h3>
+          <p class="muted">Export the attendance log from the fingerprint machine (pendrive or its PC software) as <b>Excel / CSV / TXT / DAT</b>, then choose the file here. Old punches are skipped automatically, so you can upload the same file again.</p>
+          <input type="file" id="bioFile" accept=".xls,.xlsx,.csv,.txt,.dat,.log">
+          <button class="full g" onclick="importBio()">Import punches</button>
+          <div id="bioOut" class="muted" style="margin-top:8px"></div>
+        </div>
+        <div class="card"><h3>⬇ Export to Excel</h3>
+          <div class="row"><div><label>From</label><input type="date" id="exFrom"></div><div><label>To</label><input type="date" id="exTo"></div></div>
+          <button class="full g" onclick="exportExcel()">Download Excel (.xlsx)</button>
+          <p class="muted">Sheets: Summary (full/half/absent/hours per person), Daily In-Out, Salary (when one month is picked).</p>
         </div>
         <div class="card"><h3>Payroll in/out sheet</h3>
           <div class="row"><div><label>From</label><input type="date" id="ioFrom"></div><div><label>To</label><input type="date" id="ioTo"></div></div>
@@ -207,6 +241,8 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:7px 4px;b
           <div class="row"><div><label>Manager ID</label><input id="edMgr" autocomplete="off"></div><div><label>Site: ANY = all shops</label><input id="edSite" value="ANY" list="siteList"><datalist id="siteList"></datalist></div></div>
           <div class="row"><div><label>Shift start (blank = flexible)</label><input id="edS" type="time"></div><div><label>Shift end (optional)</label><input id="edE" type="time"></div></div>
           <div class="row"><div><label>Weekly off (Sun or Sat,Sun)</label><input id="edOff" value="Sun"></div><div><label>Active</label><select id="edAct"><option value="1">Yes</option><option value="0">No</option></select></div></div>
+          <div class="row"><div><label>Machine ID (user no. in fingerprint machine)</label><input id="edMID" inputmode="numeric" placeholder="e.g. 12"></div><div></div></div>
+          <div class="row"><div><label>Salary type</label><select id="edST" onchange="stForm()"><option value="MONTHLY">Monthly fixed</option><option value="HOURLY">Hourly</option></select></div><div id="edMSw"><label>Monthly salary ₹</label><input id="edMS" inputmode="decimal" placeholder="15000"></div><div id="edHRw" class="hide"><label>Hourly rate ₹</label><input id="edHR" inputmode="decimal" placeholder="80"></div></div>
           <div id="pinWrap"><label>PIN (only managers/admins need one)</label><input id="edPin" class="pin" autocomplete="off" value="1234" inputmode="numeric"></div>
           <div class="row"><button class="g" onclick="edSave()">Save</button><button class="o" onclick="edReset()">Reset PIN to 1234</button></div>
         </div>
@@ -218,7 +254,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:7px 4px;b
       <div class="card" id="meCard"></div>
       <div class="card"><button class="full g installBtn" onclick="installApp()">📲 Install app on this phone</button></div>
       <div class="card" id="pinCard"><h3>Change PIN (managers)</h3><input id="op" class="pin" autocomplete="off" inputmode="numeric" placeholder="Old PIN"><input id="np" class="pin" autocomplete="off" inputmode="numeric" placeholder="New PIN (4–6 digits)"><button class="full" onclick="chgPin()">Change PIN</button></div>
-      <div class="card"><button class="full r" onclick="logout()">Log out this phone</button><p class="muted">After logging out, you'll need a new link from your manager.</p></div>
+      <div class="card"><button class="full r" onclick="logout()">Log out this phone</button><p class="muted">You can log in again with your mobile number.</p></div>
     </section>
   </main>
   <nav>
@@ -241,14 +277,58 @@ const SETUP_CODE = (new URLSearchParams(location.search).get('code') || (/^[A-Za
 const USE_FETCH = !(window.google && google.script && google.script.run) && /^https:\/\/script\.google\.com\//.test(API_URL);
 let T = null, B = null, calYM = null, calEmp = null, WK = [], EMPS = [];
 try { T = localStorage.getItem('att_token'); } catch (e) {}
-/* permanent id of THIS phone. A link/login only works on the phone that opened it first. */
-let DID = '';
-try { DID = localStorage.getItem('att_did') || ''; if (!DID) { DID = (crypto.randomUUID ? crypto.randomUUID() : (Date.now().toString(36) + Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2))); localStorage.setItem('att_did', DID); } } catch (e) { DID = 'nostore-' + Math.random().toString(36).slice(2); }
 const LINK_K = (new URLSearchParams(location.search).get('k') || (/^[A-Za-z0-9-]*$/.test(TPL_K) ? TPL_K : '')).replace(/[^A-Za-z0-9-]/g, '');
-let PREV_T = null;   // if this phone already had a login (e.g. admin testing a link), keep it safe
-if (LINK_K && LINK_K !== T) { PREV_T = T; T = LINK_K; }
+if (LINK_K) { T = LINK_K; try { localStorage.setItem('att_token', T); localStorage.removeItem('att_dash'); localStorage.removeItem('att_boot'); } catch (e) {} }   // a link always opens THAT person
 const PAGE_URL = location.origin + location.pathname;
 function cleanUrl() { try { if (location.search) history.replaceState(null, '', location.pathname); } catch (e) {} }
+
+
+/* ---------- language: English / हिंदी (each person chooses, saved on the phone) ---------- */
+const HI = {
+ 'Dashboard':'डैशबोर्ड','Punch':'पंच','Calendar':'कैलेंडर','Requests':'आवेदन','Manager':'मैनेजर','Me':'मैं',
+ 'No password needed':'पासवर्ड की ज़रूरत नहीं','Manager / Admin login':'मैनेजर / एडमिन लॉगिन','Employee ID':'कर्मचारी आईडी','PIN':'पिन','Log in':'लॉग इन',
+ '🟢 Live today: who is in':'🟢 आज कौन अंदर है','Daily attendance':'रोज़ की हाज़िरी','⚠ Missing punches (last 7 days)':'⚠ छूटे पंच (पिछले 7 दिन)',
+ 'Monthly summary: tap a name for their calendar':'महीने का सारांश: नाम दबाएँ','This month':'इस महीने','Today':'आज','My requests':'मेरे आवेदन',
+ 'Pending approvals':'मंज़ूरी बाकी','Approvals':'मंज़ूरी','Team':'टीम','Mark worker':'वर्कर मार्क करें','Admin':'एडमिन','Salary':'वेतन',
+ '💰 My salary this month':'💰 इस महीने मेरा वेतन','Net pay so far':'अब तक का वेतन','Earned':'कमाया','Deductions':'कटौती','Overtime pay':'ओवरटाइम','Short/late hours':'कम/लेट घंटे','View salary slip':'सैलरी स्लिप देखें',
+ 'Staff':'स्टाफ़','Inside now':'अभी अंदर','Came today':'आज आए','Not in yet':'अभी नहीं आए','On leave/WFH':'छुट्टी/घर से','Late today':'आज लेट','Missing punches':'छूटे पंच','Approvals pending':'मंज़ूरी बाकी',
+ 'Hours this month':'इस महीने घंटे','Days present':'हाज़िर दिन','Absent':'गैरहाज़िर','Leave/WFH':'छुट्टी/घर से','Attendance':'हाज़िरी','My requests pending':'मेरे आवेदन बाकी',
+ 'Inside':'अंदर','Outside':'बाहर','Not in':'नहीं आए','Not punched in yet':'अभी पंच नहीं किया',
+ '⏱ Punch now':'⏱ अभी पंच करें','📝 Leave / request':'📝 छुट्टी / आवेदन','⏱ My punch':'⏱ मेरा पंच','👥 Team today':'👥 आज की टीम',
+ 'Punch IN':'पंच IN (अंदर)','Punch OUT':'पंच OUT (बाहर)','📍 Getting location…':'📍 लोकेशन ले रहे हैं…',
+ 'Full day':'पूरा दिन','Short/late/half':'कम/लेट/आधा','Missing punch':'छूटा पंच','Leave/WFH/Travel':'छुट्टी/घर/यात्रा','Off':'छुट्टी का दिन',
+ 'Type':'प्रकार','From date':'तारीख से','To date':'तारीख तक','Date':'तारीख','Out time':'बाहर का समय','Back time':'वापसी का समय','Missed punch time':'छूटे पंच का समय','2nd missed time (optional)':'दूसरा छूटा समय (वैकल्पिक)',
+ 'Send to manager on WhatsApp':'मैनेजर को WhatsApp पर भेजें','No requests yet':'अभी कोई आवेदन नहीं','Nothing pending 🎉':'कुछ बाकी नहीं 🎉',
+ 'Approve':'मंज़ूर','Reject':'नामंज़ूर','Pending':'बाकी','Approved':'मंज़ूर','Rejected':'नामंज़ूर',
+ '📲 Install app on this phone':'📲 इस फ़ोन पर ऐप इंस्टॉल करें','Log out this phone':'इस फ़ोन से लॉग आउट','None 👍':'कोई नहीं 👍','No punches':'कोई पंच नहीं',
+ 'Full days':'पूरे दिन','Half days':'आधे दिन','📅 My calendar':'📅 मेरा कैलेंडर','Login with your mobile number':'मोबाइल नंबर से लॉग इन करें','Manual entry':'मैन्युअल एंट्री',
+ 'Present':'हाज़िर','Weekly off':'साप्ताहिक छुट्टी','Late':'लेट','Half day':'आधा दिन','Short hours':'कम घंटे','Leave':'छुट्टी','WFH':'घर से काम','Travel':'यात्रा','Gate Pass':'गेट पास','Missed Punch':'छूटा पंच','Half Day Leave':'आधे दिन की छुट्टी'
+};
+let LANG = 'en'; try { LANG = localStorage.getItem('att_lang') || 'en'; } catch (e) {}
+const DEV = /[\u0900-\u097F]/;
+function trText(orig) {
+  const m = orig.match(/^(\s*)(.*?)(\s*)$/s), core = m[2]; if (!core) return orig;
+  let out = core;
+  const pair = core.match(/^(.*?[^\s])\s+\/\s+(.*[\u0900-\u097F].*)$/);   // "English / हिंदी"
+  if (pair) out = LANG === 'hi' ? pair[2] : pair[1];
+  else if (LANG === 'hi' && HI[core]) out = HI[core];
+  return m[1] + out + m[3];
+}
+function trNode(n) {
+  if (n.nodeType === 3) { if (n._en === undefined) n._en = n.nodeValue; const v = trText(n._en); if (n.nodeValue !== v) n.nodeValue = v; return; }
+  if (n.nodeType !== 1 || n.tagName === 'SCRIPT' || n.tagName === 'STYLE' || n.tagName === 'TEXTAREA' || n.tagName === 'PRE') return;
+  if (n.placeholder !== undefined && n.getAttribute && n.getAttribute('placeholder') !== null) { if (n._ph === undefined) n._ph = n.getAttribute('placeholder'); n.setAttribute('placeholder', trText(n._ph)); }
+  n.childNodes.forEach(trNode);
+}
+function applyLang() {
+  document.documentElement.lang = LANG === 'hi' ? 'hi' : 'en';
+  document.querySelectorAll('.langTxt').forEach(x => x.textContent = LANG === 'hi' ? 'English' : 'हिंदी');
+  trNode(document.body);
+}
+function toggleLang() { LANG = LANG === 'hi' ? 'en' : 'hi'; try { localStorage.setItem('att_lang', LANG); } catch (e) {} applyLang(); }
+new MutationObserver(ms => { ms.forEach(m => { if (m.type === 'characterData') return; m.addedNodes.forEach(n => { if (n.nodeType === 3) n._en = n.nodeValue; else if (n.querySelectorAll) { const w = document.createTreeWalker(n, 4); let t; while ((t = w.nextNode())) t._en = t.nodeValue; } trNode(n); }); }); })
+  .observe(document.documentElement, { childList: true, subtree: true });
+document.addEventListener('DOMContentLoaded', applyLang);
 
 /* ---------- helpers ---------- */
 function $(id) { return document.getElementById(id); }
@@ -256,10 +336,8 @@ function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'
 function toast(m, ms) { const d = document.createElement('div'); d.className = 'toast'; d.textContent = m; document.body.appendChild(d); setTimeout(() => d.remove(), ms || 3500); }
 function busy(b, txt) { $('loader').classList.toggle('hide', !b); $('loaderTxt').textContent = txt || 'Please wait… / कृपया रुकें…'; }
 function call(fn, ...args) {
-  if (T && args[0] === T) args[0] = T + '|' + DID;   // token is always sent with this phone's id
   const fail = m => {
-    if (m.indexOf('PHONE_LOCKED') >= 0) { if (PREV_T && T !== PREV_T) return new Error(m.replace(/^.*PHONE_LOCKED:\s*/, '')); showLogin('🔒 ' + m.replace(/^.*PHONE_LOCKED:\s*/, '') + ' / यह लिंक दूसरे फ़ोन पर लॉक है, एडमिन से "Reset phone" करवाएँ।'); return new Error('Locked to another phone'); }
-    if (m.indexOf('SESSION_EXPIRED') >= 0) { if (PREV_T && T !== PREV_T) return new Error('This link is old or was replaced by a newer one. Ask for a new link.'); showLogin('This link is old or you were logged out. Ask your manager for a new link. / नया लिंक मँगवाएँ'); }
+    if (m.indexOf('SESSION_EXPIRED') >= 0) showLogin('This link is old or was switched off. Ask your manager for the new link. / नया लिंक मँगवाएँ');
     return new Error(m.replace(/^Error:\s*/, '').replace('SESSION_EXPIRED', 'Logged out'));
   };
   if (USE_FETCH) {
@@ -278,44 +356,58 @@ function hm(m) { m = Math.max(0, m | 0); return Math.floor(m / 60) + 'h ' + Stri
 
 /* ---------- login ---------- */
 function showLogin(msg) {
-  T = null; try { localStorage.removeItem('att_token'); } catch (e) {}
+  T = null; try { localStorage.removeItem('att_token'); localStorage.removeItem('att_boot'); localStorage.removeItem('att_dash'); } catch (e) {}
   $('appV').classList.add('hide'); $('loginV').classList.remove('hide');
   $('loginErr').classList.toggle('hide', !msg); $('loginErr').textContent = msg || '';
 }
+async function doMobileLogin() {
+  try {
+    const r = await run(call('loginMobile', $('lmob').value.trim(), $('lmpin').value.trim(), deviceLabel()));
+    saveToken(r.token); start();
+  } catch (e) { if (/PIN|पिन/.test(e.message)) $('lmPinW').classList.remove('hide'); $('loginErr').classList.remove('hide'); $('loginErr').textContent = e.message; }
+}
 async function doLogin() {
-  const r = await run(call('login', $('lid').value.trim(), $('lpin').value.trim(), deviceLabel(), DID));
+  const r = await run(call('login', $('lid').value.trim(), $('lpin').value.trim(), deviceLabel()));
   saveToken(r.token); start();
 }
-function logout() { if (!confirm('Log out this phone? You will need a new link from your manager.')) return; if (T) call('logout', T).catch(() => {}); showLogin(); }
+function logout() { if (!confirm('Log out? / लॉग आउट करें?')) return; if (T) call('logout', T).catch(() => {}); showLogin(); }
 async function start() {
+  let cached = null; try { cached = JSON.parse(localStorage.getItem('att_boot') || 'null'); } catch (e) {}
+  if (cached && cached.tok === T && cached.b && cached.b.today === new Date().toISOString().slice(0, 10)) {   // instant open from memory, refresh in background
+    B = cached.b; paintShell(false);
+    call('boot', T).then(b => { B = b; saveBoot(); paintShell(true); }).catch(() => {});
+    return;
+  }
   B = await run(call('boot', T), 'Opening… / खुल रहा है…');
+  saveBoot(); paintShell(false);
+}
+function saveBoot() { try { localStorage.setItem('att_boot', JSON.stringify({ tok: T, b: B })); } catch (e) {} }
+function meHtml() { return `<h3>${esc(B.me.Name)}</h3><div class="muted">ID ${esc(B.me.EmpID)} · ${esc(B.me.Role)}<br>Site: ${esc(B.me.Site)} · Shift ${B.me.ShiftStart ? esc(B.me.ShiftStart) + '–' + esc(B.me.ShiftEnd) : 'Flexible'}<br>Weekly off: ${esc(B.me.WeeklyOff)} · Manager: ${esc(B.me.ManagerID || '-')}</div>`; }
+function paintShell(refreshOnly) {
   $('loginV').classList.add('hide'); $('appV').classList.remove('hide');
   $('hName').textContent = B.me.Name; $('hSub').textContent = B.company + ' · ' + B.me.EmpID;
   const mgr = ['manager','admin'].includes(B.me.Role), marker = mgr || ['guard','supervisor'].includes(B.me.Role);
   $('navTeam').classList.toggle('hide', !marker);
   $('pendBadge').textContent = B.pending ? ' (' + B.pending + ')' : '';
   ['ap','tm','ad'].forEach(x => $('mb-' + x).classList.toggle('hide', !mgr));
+  $('mb-sl').classList.toggle('hide', B.me.Role !== 'admin');
+  document.querySelector('nav a[data-t="punch"]').classList.toggle('hide', !B.settings.MobilePunch);
   $('empCard').classList.toggle('hide', B.me.Role !== 'admin');
   $('pinCard').classList.toggle('hide', !mgr);
+  $('meCard').innerHTML = meHtml();
+  if (refreshOnly) { if (!$('t-punch').classList.contains('hide')) renderPunch(); return; }
   calYM = B.today.slice(0, 7); calEmp = null;
+  $('exFrom').value = B.today.slice(0, 8) + '01'; $('exTo').value = B.today;
   $('tmDate').value = B.today; $('ioFrom').value = B.today.slice(0, 8) + '01'; $('ioTo').value = B.today; $('dMonth').value = calYM;
   $('rFrom').value = B.today; $('rTo').value = B.today; reqForm();
-  $('meCard').innerHTML = `<h3>${esc(B.me.Name)}</h3><div class="muted">ID ${esc(B.me.EmpID)} · ${esc(B.me.Role)}<br>Site: ${esc(B.me.Site)} · Shift ${B.me.ShiftStart ? esc(B.me.ShiftStart) + '–' + esc(B.me.ShiftEnd) : 'Flexible'}<br>Weekly off: ${esc(B.me.WeeklyOff)} · Manager: ${esc(B.me.ManagerID || '-')}</div>`;
-  if (marker && !mgr) tab('team'); else if (mgr) tab('home'); else tab('punch');
+  if (marker && !mgr) tab('team'); else tab('home');
 }
 window.onload = async () => {
   if (location.protocol === 'file:') { showLogin('Open the app from its https:// GitHub link, not as a file.'); return; }
   if (!USE_FETCH && !(window.google && google.script)) { showLogin('Setup problem: API_URL is not set in index.html. Ask the admin.'); return; }
-  if (LINK_K && PREV_T) {   // a link opened on a phone that is already logged in
-    try { await start(); saveToken(T); cleanUrl(); return; }
-    catch (e) { T = PREV_T; saveToken(T); cleanUrl(); try { await start(); toast(e.message, 9000); } catch (x) { showLogin(e.message); } return; }
-  }
-  if (T) {
-    try { await start(); saveToken(T); cleanUrl(); return; }
-    catch (e) { if (/locked/i.test(e.message)) { try { localStorage.removeItem('att_token'); } catch (x) {} return; } }
-  }
+  if (T) { try { await start(); cleanUrl(); return; } catch (e) {} }
   if (SETUP_CODE) {
-    try { const r = await run(call('redeemCode', SETUP_CODE, deviceLabel(), DID), 'Setting up your phone…'); saveToken(r.token); await start(); toast('Phone set up ✓ Tap Me → Install app.', 6000); }
+    try { const r = await run(call('redeemCode', SETUP_CODE, deviceLabel()), 'Setting up your phone…'); saveToken(r.token); await start(); toast('Phone set up ✓ Tap Me → Install app.', 6000); }
     catch (e) { showLogin(e.message); }
   } else showLogin();
 };
@@ -337,11 +429,124 @@ function tab(t) {
   if (t === 'team') mTab(['manager','admin'].includes(B.me.Role) ? 'ap' : 'mk');
 }
 function mTab(t) {
-  ['ap','tm','mk','ad'].forEach(x => { $('m-' + x).classList.toggle('hide', x !== t); $('mb-' + x).classList.toggle('o', x !== t); });
+  ['ap','tm','mk','sl','ad'].forEach(x => { $('m-' + x).classList.toggle('hide', x !== t); $('mb-' + x).classList.toggle('o', x !== t); });
   if (t === 'ap') loadApprovals();
   if (t === 'tm') loadTeam();
-  if (t === 'mk') { warmGps(); loadWorkers(); }
+  if (t === 'mk') { if (B.settings.MobilePunch) warmGps(); loadWorkers(); }
   if (t === 'ad') loadAdmin();
+  if (t === 'sl') { if (!$('slMonth').value) $('slMonth').value = B.today.slice(0, 7); loadSalary(); }
+}
+
+/* ---------- biometric file reader: works with most machine exports (ZKTeco/eSSL .dat/.txt, CSV, Excel) ---------- */
+function bioPad(n) { return String(n).padStart(2, '0'); }
+function bioDate(str) {
+  str = String(str).trim(); let m;
+  if ((m = str.match(/^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})/))) return m[1] + '-' + bioPad(m[2]) + '-' + bioPad(m[3]);
+  if ((m = str.match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4})/))) return m[3] + '-' + bioPad(m[2]) + '-' + bioPad(m[1]);   // India: day first
+  if ((m = str.match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{2})(?!\d)/))) return '20' + m[3] + '-' + bioPad(m[2]) + '-' + bioPad(m[1]);
+  if ((m = str.match(/^(\d{1,2})[- ]([A-Za-z]{3})[A-Za-z]*[- ,]+(\d{4})/))) { const mo = 'janfebmaraprmayjunjulaugsepoctnovdec'.indexOf(m[2].toLowerCase()) / 3 + 1; if (mo > 0) return m[3] + '-' + bioPad(mo) + '-' + bioPad(m[1]); }
+  return '';
+}
+function bioTime(str) {
+  const m = String(str).trim().match(/(?:^|[ T])(\d{1,2}):(\d{2})(?::\d{2})?\s*([AaPp][Mm])?\s*$/) || String(str).trim().match(/^(\d{1,2}):(\d{2})(?::\d{2})?\s*([AaPp][Mm])?/);
+  if (!m) return '';
+  let h = +m[1]; const ap = (m[3] || '').toUpperCase();
+  if (ap === 'PM' && h < 12) h += 12; if (ap === 'AM' && h === 12) h = 0;
+  return h < 24 ? bioPad(h) + ':' + m[2] : '';
+}
+function bioRows(table) {
+  const out = []; let idCol = -1;
+  table.forEach(raw => {
+    const cells = raw.map(c => String(c == null ? '' : c).trim());
+    if (!cells.some(Boolean)) return;
+    // header row: remember which column has the employee/user number
+    if (idCol < 0 && !cells.some(c => bioDate(c))) {
+      const i = cells.findIndex(c => /(emp.*(code|id|no)|user.*(id|no)|enroll|ac.?no|card|badge|^id$|^code$|^no\.?$|pin)/i.test(c));
+      if (i >= 0) { idCol = i; return; }
+    }
+    let date = '', time = '', dc = -1, tc = -1;
+    for (let i = 0; i < cells.length && !date; i++) { const d = bioDate(cells[i]); if (d) { date = d; dc = i; const t = bioTime(cells[i].slice(10)); if (t) { time = t; tc = i; } } }
+    if (!date) return;
+    if (!time) for (let i = dc + 1; i < cells.length; i++) { const t = bioTime(cells[i]); if (t) { time = t; tc = i; break; } }
+    if (!time) return;
+    let mid = '';
+    if (idCol >= 0 && idCol !== dc && idCol !== tc) mid = cells[idCol];
+    if (!mid) { const i = cells.findIndex((c, j) => j !== dc && j !== tc && /^[A-Za-z]{0,6}\d{1,10}$/.test(c)); if (i >= 0) mid = cells[i]; }
+    if (mid) out.push({ mid: mid, date: date, time: time });
+  });
+  return out;
+}
+function bioSplitText(text) {
+  return text.split(/\r?\n/).map(l => l.indexOf('\t') >= 0 ? l.split('\t') : l.indexOf(',') >= 0 ? l.split(',') : l.indexOf(';') >= 0 ? l.split(';') : l.trim().split(/\s{2,}|\s(?=\d{4}[-\/])/)).map(r => r.map(c => c.replace(/^"|"$/g, '')));
+}
+
+function loadXLSX() {
+  if (window.XLSX) return Promise.resolve();
+  return new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js'; sc.onload = res; sc.onerror = () => rej(new Error('Could not load Excel tool. Check internet.')); document.head.appendChild(sc); });
+}
+async function importBio() {
+  const f = $('bioFile').files[0]; if (!f) return toast('Choose the machine file first');
+  busy(true, 'Reading file…');
+  try {
+    let table;
+    if (/\.(xlsx?|xlsm)$/i.test(f.name)) {
+      await loadXLSX();
+      const wb = XLSX.read(await f.arrayBuffer(), { type: 'array', cellDates: true });
+      table = [];
+      wb.SheetNames.forEach(n => table = table.concat(XLSX.utils.sheet_to_json(wb.Sheets[n], { header: 1, raw: false, dateNF: 'yyyy-mm-dd hh:mm:ss', defval: '' })));
+    } else table = bioSplitText(await f.text());
+    const rows = bioRows(table);
+    if (!rows.length) throw new Error('No date/time punches found in this file. Send me a sample of the file format.');
+    busy(true, 'Uploading ' + rows.length + ' punches…');
+    const out = [];
+    for (let i = 0; i < rows.length; i += 3000) out.push(await call('importPunches', T, rows.slice(i, i + 3000), f.name));   // big files in parts
+    const added = out.reduce((x, r) => x + r.added, 0), dup = out.reduce((x, r) => x + r.duplicate, 0);
+    const unk = [...new Set([].concat(...out.map(r => r.unknown)))];
+    $('bioOut').innerHTML = `✅ <b>${added}</b> new punches added · ${dup} already there · ${rows.length} read from file` +
+      (unk.length ? `<br>⚠ <b>Machine IDs not linked:</b> ${unk.map(esc).join(', ')}<br>Open Employees, pick the person, fill <b>Machine ID</b>, save, then import again.` : '');
+    try { localStorage.removeItem('att_dash'); } catch (e) {}
+  } catch (e) { toast(e.message, 7000); $('bioOut').textContent = e.message; }
+  finally { busy(false); $('bioFile').value = ''; }
+}
+function exportPrompt() { tab('team'); mTab('ad'); setTimeout(() => $('exFrom').scrollIntoView({ behavior: 'smooth', block: 'center' }), 300); }
+async function exportExcel() {
+  const from = $('exFrom').value, to = $('exTo').value;
+  busy(true, 'Preparing Excel…');
+  try {
+    await loadXLSX();
+    const d = await call('exportData', T, from, to);
+    const wb = XLSX.utils.book_new();
+    const add = (rows, name, cols) => { const ws = XLSX.utils.json_to_sheet(rows.length ? rows : [{ Note: 'No data' }]); if (cols) ws['!cols'] = cols.map(w => ({ wch: w })); XLSX.utils.book_append_sheet(wb, ws, name); };
+    add(d.summary.map(x => ({ 'Emp ID': x.EmpID, 'Name': x.Name, 'Mobile': x.Mobile, 'Full days': x.Full, 'Half days': x.Half, 'Short days': x.Short, 'Missing punch': x.Missing, 'Absent': x.Absent, 'Leave/WFH': x.Leave, 'Off/Holiday': x.Off, 'Late': x.Late, 'Worked hours': x.Hours })), 'Summary', [10, 22, 13, 10, 10, 10, 13, 8, 10, 11, 6, 13]);
+    add(d.daily.map(x => ({ 'Date': x.Date, 'Emp ID': x.EmpID, 'Name': x.Name, 'Day': x.Day, 'Status': x.Status, 'First IN': x.FirstIn, 'Last OUT': x.LastOut, 'Worked': x.Hours, 'Punches': x.Count, 'All punches': x.Punches })), 'Daily In-Out', [11, 10, 22, 13, 24, 9, 9, 8, 8, 40]);
+    if (d.salary && d.salary.length) add(d.salary.map(x => ({ 'Month': x.Month, 'Emp ID': x.EmpID, 'Name': x.Name, 'Type': x.Type, 'Rate': x.Rate, 'Present': x.Present, 'Half days': x.HalfDays, 'Absent': x.Absent, 'Worked': x.Worked, 'OT': x.OT, 'Short hrs': x.ShortHrs, 'Earned': x.Earned, 'Deductions': x.Deductions, 'OT pay': x.OTPay, 'Net pay': x.NetPay })), 'Salary', [9, 10, 22, 9, 8, 8, 9, 7, 8, 7, 9, 10, 11, 8, 10]);
+    XLSX.writeFile(wb, 'Attendance ' + from + ' to ' + to + '.xlsx');
+    toast('✓ Excel downloaded');
+  } catch (e) { toast(e.message, 6000); } finally { busy(false); }
+}
+
+/* ---------- salary ---------- */
+const rs = n => '₹' + Number(n || 0).toLocaleString('en-IN');
+async function loadSalary() {
+  const d = await run(call('salaryList', T, $('slMonth').value));
+  const tile = (n, l, c) => `<div class="kpi ${c || ''}"><b>${n}</b><span>${l}</span></div>`;
+  const mon = d.rows.filter(r => r.Type === 'MONTHLY').length, hr = d.rows.length - mon;
+  $('slSum').innerHTML = tile(rs(d.total), 'Total net pay', 'g') + tile(d.rows.length, 'Staff') + tile(mon, 'Monthly') + tile(hr, 'Hourly');
+  $('slRule').innerHTML = `Full day = ${esc(d.settings.FullDayHours)} hrs · Overtime (hourly only) × ${esc(d.settings.OTRate)} · Paid leave: ${esc(d.settings.PaidLeave)} · Late/short cut: ${esc(d.settings.ShortHoursCut)} <span class="muted">(change in Sheet → Settings)</span>`;
+  $('slTable').innerHTML = '<tr><th>Name</th><th>Type</th><th>Rate</th><th>Present</th><th>Absent</th><th>Worked</th><th>OT</th><th>Short</th><th>Earned</th><th>Cut</th><th>OT pay</th><th>Net</th><th></th></tr>' +
+    d.rows.map(r => `<tr><td><b>${esc(r.Name)}</b>${r.MissingPunch ? ' <span class="pill orange">' + r.MissingPunch + ' miss</span>' : ''}${!r.Rate ? ' <span class="pill red">no rate</span>' : ''}</td><td>${r.Type === 'HOURLY' ? 'Hourly' : 'Monthly'}</td><td>${rs(r.Rate)}${r.Type === 'HOURLY' ? '/hr' : ''}</td><td>${r.Present}${r.HalfDays ? ' (½×' + r.HalfDays + ')' : ''}</td><td>${r.Absent}</td><td>${esc(r.Worked)}</td><td>${r.Type === 'HOURLY' ? esc(r.OT) : '—'}</td><td>${r.Type === 'MONTHLY' ? esc(r.Short) : '—'}</td><td>${rs(r.Gross)}</td><td>${r.Cut ? '−' + rs(r.Cut) : '—'}</td><td>${r.OTPay ? '+' + rs(r.OTPay) : '—'}</td><td><b>${rs(r.Net)}</b></td><td><button class="g" style="padding:6px 10px;font-size:13px" onclick="sendSlip('${esc(r.EmpID)}')">WhatsApp slip</button></td></tr>`).join('');
+}
+async function sendSlip(id) { const r = await run(call('payslipWa', T, $('slMonth').value, id)); openWA(r.wa); }
+async function writeSalary() { toast(await run(call('buildSalarySheet', T, $('slMonth').value)), 6000); }
+function stForm() { const h = $('edST').value === 'HOURLY'; $('edHRw').classList.toggle('hide', !h); $('edMSw').classList.toggle('hide', h); }
+async function loadMySalary() {
+  try {
+    const o = await call('mySalary', T, $('dMonth').value || B.today.slice(0, 7));
+    if (!o.Rate) { $('mySalC').classList.add('hide'); return; }
+    $('mySalC').classList.remove('hide');
+    $('mySal').innerHTML = `<div class="kpis"><div class="kpi g"><b>${rs(o.Net)}</b><span>Net pay so far</span></div><div class="kpi"><b>${rs(o.Gross)}</b><span>Earned</span></div><div class="kpi r"><b>${o.Cut ? '−' + rs(o.Cut) : '₹0'}</b><span>Deductions</span></div><div class="kpi b"><b>${o.Type === 'HOURLY' ? '+' + rs(o.OTPay) : esc(o.Short)}</b><span>${o.Type === 'HOURLY' ? 'Overtime pay' : 'Short/late hours'}</span></div></div>
+      <details><summary style="cursor:pointer">View salary slip</summary><pre style="white-space:pre-wrap;font-family:inherit;background:#f6f8fb;padding:10px;border-radius:10px">${esc(o.slip)}</pre></details>`;
+  } catch (e) { $('mySalC').classList.add('hide'); }
 }
 
 /* ---------- clock ---------- */
@@ -372,7 +577,7 @@ function renderPunch() {
   $('todayList').innerHTML = list.length ? list.map(p => `<div class="it"><b>${esc(p.Time)}</b> · <span class="pill ${p.Type === 'IN' ? 'green' : 'red'}">${p.Type}</span> ${p.Flag ? '<span class="muted">' + esc(p.Flag) + '</span>' : ''} <span class="muted">${esc(p.Site || '')}</span></div>`).join('') +
     `<div class="it"><b>Worked today: ${hm(B.todaySummary.worked)}</b> <span class="muted">(${list.length} punches)</span></div>` : 'No punches yet. You can punch IN/OUT as many times as you need.';
   $('pStatus').innerHTML = list.length % 2 ? '<span class="pill green">Inside / अंदर</span>' : list.length ? '<span class="pill grey">Outside / बाहर</span>' : '<span class="muted">Not punched in yet</span>';
-  $('punchBtns').innerHTML = `<button class="punchbig ${next === 'IN' ? 'g' : 'r'}" onclick="doPunch()">Punch ${next}<small>${next === 'IN' ? 'अंदर' : 'बाहर'}</small></button>`;
+  $('punchBtns').innerHTML = `<button class="punchbig ${next === 'IN' ? 'g' : 'r'}" onclick="doPunch()">Punch ${next}</button>`;
   const missing = B.missing || [];
   $('missBox').classList.toggle('hide', !missing.length);
   $('missBox').innerHTML = missing.length ? `<b>⚠ Missing punch on ${missing.map(esc).join(', ')}</b><div class="muted">An odd number of punches means one IN or OUT was missed. / एक पंच छूट गया है</div><button class="full y" onclick="fixMissing('${esc(missing[0])}')">Fix ${esc(missing[0])} → request manager</button>` : '';
@@ -385,7 +590,7 @@ async function doPunch() {
     busy(true, 'Saving… / सेव हो रहा है…');
     const r = await call('punch', T, c.latitude, c.longitude, c.accuracy, null);
     toast('✓ ' + r.msg, 5000);
-    B = await call('boot', T); renderPunch();
+    B.todayPunches = r.todayPunches; B.todaySummary = r.todaySummary; saveBoot(); renderPunch();
   } catch (e) { toast(e.message, 7000); }
   finally { busy(false); }
 }
@@ -401,34 +606,49 @@ function renderWorkers() {
 async function markWorker(id, name, next) {
   if (!confirm('Punch ' + next + ' for ' + name + '?')) return;
   busy(true, 'Saving… / सेव हो रहा है…');
-  try { const c = await getPos(); const r = await call('punch', T, c.latitude, c.longitude, c.accuracy, id); toast('✓ ' + r.msg, 4000); $('wkSearch').value = ''; WK = await call('workerList', T); renderWorkers(); warmGps(); }
+  try { const mgr = ['manager','admin'].includes(B.me.Role); const c = (!B.settings.MobilePunch && mgr) ? { latitude: null, longitude: null, accuracy: null } : await getPos(); const r = await call('punch', T, c.latitude, c.longitude, c.accuracy, id); toast('✓ ' + r.msg, 4000); $('wkSearch').value = ''; WK = await call('workerList', T); renderWorkers(); warmGps(); }
   catch (e) { toast(e.message, 6000); } finally { busy(false); }
 }
 
 /* ---------- dashboards ---------- */
 async function loadDash() {
-  const d = await run(call('dashboard', T, $('dMonth').value || B.today.slice(0, 7)));
+  const ym = $('dMonth').value || B.today.slice(0, 7);
+  let c = null; try { c = JSON.parse(localStorage.getItem('att_dash') || 'null'); } catch (e) {}
+  if (c && c.tok === T && c.ym === ym) {
+    paintDash(c.d); $('dUpd').textContent = '⟳ updating…';
+    call('dashboard', T, ym).then(d => { try { localStorage.setItem('att_dash', JSON.stringify({ tok: T, ym: ym, d: d })); } catch (e) {} paintDash(d); }).catch(() => { $('dUpd').textContent = ''; });
+    return;
+  }
+  const d = await run(call('dashboard', T, ym));
+  try { localStorage.setItem('att_dash', JSON.stringify({ tok: T, ym: ym, d: d })); } catch (e) {}
+  paintDash(d);
+}
+function paintDash(d) {
+  $('dUpd').textContent = 'Updated ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
   const k = d.today, role = d.role, mgr = role === 'admin' || role === 'manager';
   $('dTitle').textContent = role === 'admin' ? '🏢 Admin dashboard (company)' : role === 'manager' ? '👥 Manager dashboard (my team)' : '👤 My dashboard';
   const tile = (n, l, c, click) => `<div class="kpi ${c || ''}" ${click ? 'onclick="' + click + '" style="cursor:pointer"' : ''}><b>${n}</b><span>${l}</span></div>`;
   if (mgr) {
     $('dKpi').innerHTML = tile(k.total, 'Staff') + tile(k.inside, 'Inside now', 'g') + tile(k.present, 'Came today', 'g') + tile(k.notIn, 'Not in yet', 'r') +
       tile(k.leave, 'On leave/WFH', 'b') + tile(k.late, 'Late today', 'y') + tile(d.missing.length, 'Missing punches', 'o') + tile(d.pending, 'Approvals pending', 'y', "tab('team')");
-    $('dActions').innerHTML = `<div class="row"><button onclick="tab('team')">✅ Approvals (${d.pending})</button><button class="o" onclick="tab('team');mTab('tm')">👥 Team today</button><button class="o" onclick="tab('punch')">⏱ My punch</button></div>`;
+    $('dActions').innerHTML = `<div class="row"><button onclick="tab('team')">✅ Approvals (${d.pending})</button><button class="o" onclick="tab('team');mTab('tm')">👥 Team today</button><button class="o" onclick="tab('team');mTab('ad')">⬆ Import machine data</button><button class="g" onclick="exportPrompt()">⬇ Export to Excel</button></div>`;
   } else {
     const r = d.rows[0] || {};
-    const st = B.todayPunches.length % 2 ? 'Inside' : B.todayPunches.length ? 'Outside' : 'Not in';
-    $('dKpi').innerHTML = tile(st, 'Today', B.todayPunches.length % 2 ? 'g' : '') + tile(r.hours || '00:00', 'Hours this month', 'g') + tile((r.green || 0) + (r.yellow || 0) + (r.orange || 0), 'Days present', 'g') +
-      tile(r.orange || 0, 'Missing punches', 'o', "tab('cal')") + tile(r.red || 0, 'Absent', 'r') + tile(r.blue || 0, 'Leave/WFH', 'b') + tile((r.attPct || 0) + '%', 'Attendance') + tile(d.myReqPending, 'My requests pending', 'y', "tab('req')");
-    $('dActions').innerHTML = `<div class="row"><button class="g huge" onclick="tab('punch')">⏱ Punch now</button><button class="o" onclick="tab('req')">📝 Leave / request</button></div>`;
+    const tp = B.todayPunches || [], st = tp.length % 2 ? 'Inside' : tp.length ? 'Outside' : 'Not in';
+    $('dKpi').innerHTML = tile(st, 'Today', tp.length % 2 ? 'g' : '') + tile(r.hours || '00:00', 'Hours this month', 'g') + tile(r.full || 0, 'Full days', 'g', "tab('cal')") + tile(r.half || 0, 'Half days', 'y', "tab('cal')") +
+      tile(r.orange || 0, 'Missing punches', 'o', "tab('cal')") + tile(r.red || 0, 'Absent', 'r', "tab('cal')") + tile(r.blue || 0, 'Leave/WFH', 'b') + tile((r.attPct || 0) + '%', 'Attendance');
+    $('dActions').innerHTML = `<div class="row">${B.settings.MobilePunch ? '<button class="g huge" onclick="tab(\'punch\')">⏱ Punch now</button>' : ''}<button class="g" onclick="tab('cal')">📅 My calendar</button><button class="o" onclick="tab('req')">📝 Leave / request</button></div>`;
   }
   const past = d.trend.filter(x => x.date <= B.today), max = Math.max(1, ...past.map(x => x.present + x.absent));
   $('dTrend').innerHTML = past.map(x => `<div class="bar" title="${x.date}: ${x.present} present, ${x.absent} absent"><div class="bA" style="height:${x.absent / max * 100}%"></div><div class="bP" style="height:${x.present / max * 100}%"></div><span>${+x.date.slice(8)}</span></div>`).join('');
   $('dTrendC').classList.toggle('hide', !mgr);
+  if (!paintDash._sal || paintDash._sal !== $('dMonth').value) { paintDash._sal = $('dMonth').value; loadMySalary(); }
+  $('dLiveC').classList.toggle('hide', !mgr);
+  $('dLive').innerHTML = (d.live || []).map(x => `<div class="lv" onclick="calEmp='${esc(x.EmpID)}';tab('cal')"><div><b>${esc(x.Name)}</b> ${x.inside ? '<span class="pill green">Inside</span>' : ''}</div><div><span class="pill ${x.color || 'grey'}">${esc(x.status)}</span></div><div class="muted">${esc(x.times || 'No punches')}</div></div>`).join('') || '<span class="muted">No staff</span>';
   $('dMiss').innerHTML = d.missing.length ? d.missing.map(x => `<div class="it"><b>${esc(x.Name)}</b> · ${esc(x.date)} ${mgr ? '' : `<button class="y" style="padding:6px 10px;font-size:13px" onclick="fixMissing('${esc(x.date)}')">Fix</button>`}</div>`).join('') : '<span class="muted">None 👍</span>';
   $('dTableT').textContent = mgr ? 'Monthly summary: tap a name for their calendar' : 'This month';
-  $('dTable').innerHTML = '<tr><th>Name</th><th>Present</th><th>Hours</th><th>Short/Late</th><th>Missing</th><th>Absent</th><th>Leave</th><th>Att %</th></tr>' +
-    d.rows.map(r => `<tr onclick="calEmp='${esc(r.EmpID)}';tab('cal')" style="cursor:pointer"><td><b>${esc(r.Name)}</b></td><td>${r.green + r.yellow + r.orange}</td><td>${esc(r.hours)}</td><td>${r.yellow}</td><td>${r.orange ? '<span class="pill orange">' + r.orange + '</span>' : 0}</td><td>${r.red ? '<span class="pill red">' + r.red + '</span>' : 0}</td><td>${r.blue}</td><td>${r.attPct}%</td></tr>`).join('');
+  $('dTable').innerHTML = '<tr><th>Name</th><th>Present</th><th>Full</th><th>Half</th><th>Hours</th><th>Short/Late</th><th>Missing</th><th>Absent</th><th>Leave</th><th>Att %</th></tr>' +
+    d.rows.map(r => `<tr onclick="calEmp='${esc(r.EmpID)}';tab('cal')" style="cursor:pointer"><td><b>${esc(r.Name)}</b></td><td>${r.green + r.yellow + r.orange}</td><td>${r.full || 0}</td><td>${r.half || 0}</td><td>${esc(r.hours)}</td><td>${r.yellow}</td><td>${r.orange ? '<span class="pill orange">' + r.orange + '</span>' : 0}</td><td>${r.red ? '<span class="pill red">' + r.red + '</span>' : 0}</td><td>${r.blue}</td><td>${r.attPct}%</td></tr>`).join('');
 }
 
 /* ---------- calendar ---------- */
@@ -497,28 +717,35 @@ async function loadAdmin() {
   call('sitesList', T).then(l => { $('siteList').innerHTML = ['ANY', 'FIELD'].concat(l).map(x => `<option value="${esc(x)}">`).join(''); }).catch(() => {});
 }
 async function loadLinks() {
+  call('linkInfo', T, PAGE_URL).then(i => {
+    const bad = !i.ok || /script\.google/.test(PAGE_URL);
+    $('lkInfo').innerHTML = bad ? '⚠ <b>Links cannot be made correctly.</b> ' + esc(i.msg || 'You opened the app from the Google /exec address. Open it from your GitHub link instead.')
+      : '✅ Links open the app at: <b>' + esc(i.app) + '</b>';
+  }).catch(() => {});
   const l = await call('allLinks', T);
-  $('lkList').innerHTML = l.map(x => `<div class="it"><b>${esc(x.Name)}</b> <span class="pill ${x.Role === 'admin' ? 'b2' : x.Role === 'manager' ? 'blue' : 'grey'}">${esc(x.Role)}</span> ${x.device ? '<span class="pill green">phone set ✓</span>' : x.waiting ? '<span class="pill yellow">link sent, not opened yet</span>' : '<span class="pill grey">no link</span>'}<div class="muted">${x.device ? '📱 ' + esc(x.device) : 'No phone registered yet'}${x.lastUsed ? ' · last used ' + esc(x.lastUsed) : ''}</div><div class="row" style="margin-top:6px"><button class="g" onclick="plink('${esc(x.EmpID)}',1)">WhatsApp link</button><button class="o" onclick="plink('${esc(x.EmpID)}',0)">Copy</button><button class="r" onclick="resetPhone('${esc(x.EmpID)}','${esc(x.Name)}')">Reset phone</button></div></div>`).join('');
+  $('lkList').innerHTML = l.map(x => `<div class="it"><b>${esc(x.Name)}</b> <span class="pill ${x.Role === 'admin' ? 'b2' : x.Role === 'manager' ? 'blue' : 'grey'}">${esc(x.Role)}</span> ${x.hasLink ? '<span class="pill green">link ready</span>' : '<span class="pill grey">no link yet</span>'}<div class="row" style="margin-top:6px"><button class="g" onclick="plink('${esc(x.EmpID)}',1,0)">WhatsApp</button><button class="o" onclick="plink('${esc(x.EmpID)}',0,0)">Copy</button><button class="o" onclick="openAs('${esc(x.EmpID)}')">Open</button><button class="r" onclick="plink('${esc(x.EmpID)}',0,1)">New link</button></div></div>`).join('');
 }
-async function plink(id, wa) {
-  if (!confirm('Create a new link for this person?\n\n• Their old link/phone will stop working.\n• Do NOT open this link on your own phone. Send it to them. It locks to the first phone that opens it.')) return;
-  const r = await run(call('personalLink', T, id, PAGE_URL));
+async function plink(id, wa, makeNew) {
+  if (makeNew && !confirm('Make a NEW link? The old link of this person will stop working.')) return;
+  const r = await run(call('personalLink', T, id, PAGE_URL, !!makeNew));
   if (wa) openWA(r.wa);
-  else { try { await navigator.clipboard.writeText(r.url); toast('Link copied for ' + r.name); } catch (e) { prompt('Copy this link:', r.url); } }
+  else { try { await navigator.clipboard.writeText(r.url); toast('Link copied for ' + r.name + (makeNew ? ' (new link)' : '')); } catch (e) { prompt('Copy this link:', r.url); } }
   loadLinks();
 }
-async function resetPhone(id, name) {
-  if (!confirm('Reset phone for ' + name + '? Their current phone will be logged out. Then send them a new link.')) return;
-  toast(await run(call('revokeDevices', T, id)), 5000); loadLinks();
+/* opens that person's dashboard in a NEW tab. Note: that tab's login replaces this browser's saved login, so reopen your own admin link after. */
+async function openAs(id) {
+  if (!confirm('Open this person\'s dashboard in a new tab?\n\nAfter checking, open the app again from YOUR own admin link on this browser.')) return;
+  try { const r = await run(call('personalLink', T, id, PAGE_URL, false)); window.open(r.url, '_blank'); } catch (e) {}
 }
 function edLoad() {
   const e = EMPS.find(x => x.EmpID === $('edSel').value) || { EmpID: '', Name: '', Phone: '', Role: 'employee', ManagerID: '', Site: 'ANY', ShiftStart: '', ShiftEnd: '', WeeklyOff: 'Sun', Active: true };
   $('edId').value = e.EmpID; $('edId').disabled = !!e.EmpID; $('edName').value = e.Name; $('edPhone').value = e.Phone; $('edRole').value = e.Role;
   $('edMgr').value = e.ManagerID; $('edSite').value = e.Site; $('edS').value = e.ShiftStart; $('edE').value = e.ShiftEnd; $('edOff').value = e.WeeklyOff; $('edAct').value = e.Active ? '1' : '0';
   $('pinWrap').classList.toggle('hide', !!e.EmpID);
+  $('edST').value = e.SalaryType === 'HOURLY' ? 'HOURLY' : 'MONTHLY'; $('edMS').value = e.MonthlySalary || ''; $('edHR').value = e.HourlyRate || ''; $('edMID').value = e.MachineID || ''; stForm();
 }
 async function edSave() {
-  const m = await run(call('saveEmployee', T, { EmpID: $('edId').value, Name: $('edName').value, Phone: $('edPhone').value, Role: $('edRole').value, ManagerID: $('edMgr').value, Site: $('edSite').value, ShiftStart: $('edS').value, ShiftEnd: $('edE').value, WeeklyOff: $('edOff').value, Active: $('edAct').value === '1', Pin: $('edPin').value }));
+  const m = await run(call('saveEmployee', T, { EmpID: $('edId').value, Name: $('edName').value, Phone: $('edPhone').value, Role: $('edRole').value, ManagerID: $('edMgr').value, Site: $('edSite').value, ShiftStart: $('edS').value, ShiftEnd: $('edE').value, WeeklyOff: $('edOff').value, Active: $('edAct').value === '1', Pin: $('edPin').value, SalaryType: $('edST').value, MonthlySalary: $('edMS').value, HourlyRate: $('edHR').value, MachineID: $('edMID').value }));
   toast(m); loadAdmin();
 }
 async function edReset() { if (!$('edSel').value) return toast('Pick an employee'); toast(await run(call('resetPin', T, $('edSel').value, '1234'))); }
