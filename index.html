@@ -117,22 +117,42 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:7px 4px;b
 <div id="loginV">
   <header><div><b>Attendance</b><small>हाज़िरी ऐप</small></div><button class="langBtn" onclick="toggleLang()">🌐 <span class="langTxt"></span></button></header>
   <main>
-    <div class="card">
+    <div class="card" style="max-width:440px;margin:0 auto">
       <div style="text-align:center;font-size:48px">📱</div>
-      <h3 style="text-align:center">Login with your mobile number</h3>
-      <label>Mobile number / मोबाइल नंबर</label><input id="lmob" type="tel" inputmode="numeric" maxlength="14" autocomplete="tel" placeholder="98XXXXXXXX">
-      <div id="lmPinW" class="hide"><label>PIN</label><input id="lmpin" class="pin" autocomplete="off" inputmode="numeric" maxlength="6" placeholder="••••"></div>
-      <button class="full g" onclick="doMobileLogin()">Login / लॉग इन</button>
-      <p class="muted">Only mobile numbers registered by the admin can log in. / सिर्फ़ रजिस्टर्ड नंबर से लॉग इन होगा।</p>
-      <div id="loginErr" class="pill red hide" style="white-space:normal;padding:8px 12px"></div>
+      <h3 style="text-align:center" id="lgTitle">Login with your mobile number</h3>
+      <div id="lgErr" class="pill red hide" style="white-space:normal;padding:8px 12px;display:block;margin-bottom:8px"></div>
+      <!-- step 1: number -->
+      <div id="lgS1">
+        <label>Mobile number / मोबाइल नंबर</label>
+        <input id="lmob" type="tel" inputmode="numeric" maxlength="14" autocomplete="tel" placeholder="98XXXXXXXX" onkeydown="if(event.key==='Enter')lgNext()">
+        <button class="full g" onclick="lgNext()">Next / आगे</button>
+        <p class="muted" style="text-align:center">Only mobile numbers registered by the admin can log in.<br>सिर्फ़ रजिस्टर्ड नंबर से लॉग इन होगा।</p>
+      </div>
+      <!-- step 2a: password -->
+      <div id="lgS2" class="hide">
+        <div class="muted" id="lgWho"></div>
+        <label>Password / पासवर्ड</label>
+        <input id="lpw" type="password" autocomplete="current-password" placeholder="••••" onkeydown="if(event.key==='Enter')lgLogin()">
+        <button class="full g" onclick="lgLogin()">Login / लॉग इन</button>
+        <p class="muted" style="text-align:center">Forgot password? Ask the admin to reset it. / पासवर्ड भूल गए? एडमिन से रीसेट करवाएँ।</p>
+      </div>
+      <!-- step 2b: first time, make a password -->
+      <div id="lgS3" class="hide">
+        <div class="muted" id="lgWho3"></div>
+        <p><b>First time? Make your own password.</b><br>पहली बार? अपना पासवर्ड बनाएँ।</p>
+        <label>New password (min 4) / नया पासवर्ड</label><input id="lpw1" type="password" autocomplete="new-password">
+        <label>Type it again / फिर से लिखें</label><input id="lpw2" type="password" autocomplete="new-password" onkeydown="if(event.key==='Enter')lgCreate()">
+        <button class="full g" onclick="lgCreate()">Save password & login / सेव करके लॉग इन</button>
+      </div>
+      <button id="lgBack" class="full o hide" onclick="lgReset()">← Change number / नंबर बदलें</button>
+      <div id="loginErr" class="hide"></div>
     </div>
-    <div class="card">
-      <details><summary    <div class="card">
-      <details><summary style="cursor:pointer;font-weight:600">Manager / Admin login</summary>
-        <label>Employee ID</label><input id="lid" autocomplete="off" autocapitalize="characters" placeholder="EMP001">
-        <label>PIN</label><input id="lpin" class="pin" autocomplete="off" inputmode="numeric" maxlength="6" placeholder="••••">
-        <button class="full" onclick="doLogin()">Log in</button>
-      </details>
+    <!-- emergency admin login: only when the page is opened with ?admin=1 -->
+    <div class="card hide" id="idLogin" style="max-width:440px;margin:12px auto">
+      <h3>Admin login (ID + PIN)</h3>
+      <label>Employee ID</label><input id="lid" autocomplete="off" autocapitalize="characters" placeholder="EMP001">
+      <label>PIN</label><input id="lpin" type="password" autocomplete="off" inputmode="numeric" maxlength="6">
+      <button class="full" onclick="doLogin()">Log in</button>
     </div>
   </main>
 </div>
@@ -237,14 +257,15 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:7px 4px;b
         <div class="card" id="empCard"><h3>Employees</h3>
           <select id="edSel" onchange="edLoad()"><option value="">+ Add new employee</option></select>
           <div class="row"><div><label>Emp ID</label><input id="edId" autocomplete="off"></div><div><label>Name</label><input id="edName" autocomplete="off"></div></div>
-          <div class="row"><div><label>WhatsApp no.</label><input id="edPhone" inputmode="tel" placeholder="9876543210"></div><div><label>Role</label><select id="edRole"><option>employee</option><option>manager</option><option>admin</option><option>guard</option><option>supervisor</option></select></div></div>
+          <div class="row"><div><label>Mobile / WhatsApp no. (used for login)</label><input id="edPhone" inputmode="tel" placeholder="9876543210"></div><div><label>Role</label><select id="edRole"><option>employee</option><option>manager</option><option>admin</option><option>guard</option><option>supervisor</option></select></div></div>
           <div class="row"><div><label>Manager ID</label><input id="edMgr" autocomplete="off"></div><div><label>Site: ANY = all shops</label><input id="edSite" value="ANY" list="siteList"><datalist id="siteList"></datalist></div></div>
           <div class="row"><div><label>Shift start (blank = flexible)</label><input id="edS" type="time"></div><div><label>Shift end (optional)</label><input id="edE" type="time"></div></div>
           <div class="row"><div><label>Weekly off (Sun or Sat,Sun)</label><input id="edOff" value="Sun"></div><div><label>Active</label><select id="edAct"><option value="1">Yes</option><option value="0">No</option></select></div></div>
           <div class="row"><div><label>Machine ID (user no. in fingerprint machine)</label><input id="edMID" inputmode="numeric" placeholder="e.g. 12"></div><div></div></div>
           <div class="row"><div><label>Salary type</label><select id="edST" onchange="stForm()"><option value="MONTHLY">Monthly fixed</option><option value="HOURLY">Hourly</option></select></div><div id="edMSw"><label>Monthly salary ₹</label><input id="edMS" inputmode="decimal" placeholder="15000"></div><div id="edHRw" class="hide"><label>Hourly rate ₹</label><input id="edHR" inputmode="decimal" placeholder="80"></div></div>
-          <div id="pinWrap"><label>PIN (only managers/admins need one)</label><input id="edPin" class="pin" autocomplete="off" value="1234" inputmode="numeric"></div>
-          <div class="row"><button class="g" onclick="edSave()">Save</button><button class="o" onclick="edReset()">Reset PIN to 1234</button></div>
+          <div id="pinWrap" class="hide"><input id="edPin" value="1234"></div>
+          <p class="muted">Staff log in with this WhatsApp/mobile number and make their own password the first time.</p>
+          <div class="row"><button class="g" onclick="edSave()">Save</button><button class="o" onclick="edReset()">Reset password</button></div>
         </div>
       </div>
     </section>
@@ -253,8 +274,8 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:7px 4px;b
     <section id="t-me" class="hide">
       <div class="card" id="meCard"></div>
       <div class="card"><button class="full g installBtn" onclick="installApp()">📲 Install app on this phone</button></div>
-      <div class="card" id="pinCard"><h3>Change PIN (managers)</h3><input id="op" class="pin" autocomplete="off" inputmode="numeric" placeholder="Old PIN"><input id="np" class="pin" autocomplete="off" inputmode="numeric" placeholder="New PIN (4–6 digits)"><button class="full" onclick="chgPin()">Change PIN</button></div>
-      <div class="card"><button class="full r" onclick="logout()">Log out this phone</button><p class="muted">You can log in again with your mobile number.</p></div>
+      <div class="card" id="pinCard"><h3>Change password / पासवर्ड बदलें</h3><input id="op" type="password" autocomplete="current-password" placeholder="Old password / पुराना"><input id="np" type="password" autocomplete="new-password" placeholder="New password (min 4) / नया"><button class="full" onclick="chgPin()">Change password</button></div>
+      <div class="card"><button class="full r" onclick="logout()">Log out this phone</button><p class="muted">You stay logged in until you tap this. / जब तक आप यह नहीं दबाते, लॉग-इन रहेंगे।</p></div>
     </section>
   </main>
   <nav>
@@ -269,7 +290,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:7px 4px;b
 
 <script>
 /* ====== CONFIG: paste your Apps Script Web App URL (ends with /exec) ====== */
-const API_URL = 'https://script.google.com/macros/s/AKfycbwrh9IpKhBVG20gKMQn6rTX1IuuX4DOMIOwMjZM80SQO9diRMb-9Sb1EVNdherOjrGKUQ/exec';
+const API_URL = 'PASTE_YOUR_WEB_APP_URL_HERE';
 /* ========================================================================== */
 const TPL_CODE = '<?= code ?>';
 const TPL_K = '<?= k ?>';
@@ -337,7 +358,7 @@ function toast(m, ms) { const d = document.createElement('div'); d.className = '
 function busy(b, txt) { $('loader').classList.toggle('hide', !b); $('loaderTxt').textContent = txt || 'Please wait… / कृपया रुकें…'; }
 function call(fn, ...args) {
   const fail = m => {
-    if (m.indexOf('SESSION_EXPIRED') >= 0) showLogin('This link is old or was switched off. Ask your manager for the new link. / नया लिंक मँगवाएँ');
+    if (m.indexOf('SESSION_EXPIRED') >= 0) showLogin('Please log in again with your mobile number. / मोबाइल नंबर से फिर लॉग इन करें');
     return new Error(m.replace(/^Error:\s*/, '').replace('SESSION_EXPIRED', 'Logged out'));
   };
   if (USE_FETCH) {
@@ -358,19 +379,40 @@ function hm(m) { m = Math.max(0, m | 0); return Math.floor(m / 60) + 'h ' + Stri
 function showLogin(msg) {
   T = null; try { localStorage.removeItem('att_token'); localStorage.removeItem('att_boot'); localStorage.removeItem('att_dash'); } catch (e) {}
   $('appV').classList.add('hide'); $('loginV').classList.remove('hide');
-  $('loginErr').classList.toggle('hide', !msg); $('loginErr').textContent = msg || '';
+  lgReset(); lgErr(msg || '');
+  $('idLogin').classList.toggle('hide', new URLSearchParams(location.search).get('admin') !== '1');
 }
-async function doMobileLogin() {
+/* ---------- login: mobile number → password (first time: make password) ---------- */
+let LG_MOB = '';
+function lgErr(m) { $('lgErr').classList.toggle('hide', !m); $('lgErr').textContent = m || ''; }
+function lgShow(step) { ['lgS1','lgS2','lgS3'].forEach(x => $(x).classList.toggle('hide', x !== step)); $('lgBack').classList.toggle('hide', step === 'lgS1'); }
+function lgReset() { LG_MOB = ''; lgErr(''); lgShow('lgS1'); $('lpw').value = $('lpw1').value = $('lpw2').value = ''; setTimeout(() => $('lmob').focus(), 50); }
+async function lgNext() {
+  lgErr('');
   try {
-    const r = await run(call('loginMobile', $('lmob').value.trim(), $('lmpin').value.trim(), deviceLabel()));
-    saveToken(r.token); start();
-  } catch (e) { if (/PIN|पिन/.test(e.message)) $('lmPinW').classList.remove('hide'); $('loginErr').classList.remove('hide'); $('loginErr').textContent = e.message; }
+    const r = await run(call('checkMobile', $('lmob').value.trim()), 'Checking… / जाँच रहे हैं…');
+    LG_MOB = $('lmob').value.trim();
+    const hi = 'Namaste ' + r.name + ' 🙏';
+    if (r.hasPassword) { $('lgWho').textContent = hi; lgShow('lgS2'); setTimeout(() => $('lpw').focus(), 50); }
+    else { $('lgWho3').textContent = hi; lgShow('lgS3'); setTimeout(() => $('lpw1').focus(), 50); }
+  } catch (e) { lgErr(e.message); }
+}
+async function lgLogin() {
+  lgErr('');
+  try { const r = await run(call('loginMobile', LG_MOB, $('lpw').value, deviceLabel())); saveToken(r.token); $('lpw').value = ''; start(); }
+  catch (e) { if (/FIRST_TIME/.test(e.message)) { lgShow('lgS3'); return; } lgErr(e.message); }
+}
+async function lgCreate() {
+  lgErr('');
+  if ($('lpw1').value !== $('lpw2').value) return lgErr('Both passwords are not the same / दोनों पासवर्ड एक जैसे नहीं हैं');
+  try { const r = await run(call('setFirstPassword', LG_MOB, $('lpw1').value, deviceLabel())); saveToken(r.token); $('lpw1').value = $('lpw2').value = ''; toast('Password saved ✓ / पासवर्ड सेव हुआ'); start(); }
+  catch (e) { lgErr(e.message); }
 }
 async function doLogin() {
   const r = await run(call('login', $('lid').value.trim(), $('lpin').value.trim(), deviceLabel()));
   saveToken(r.token); start();
 }
-function logout() { if (!confirm('Log out? / लॉग आउट करें?')) return; if (T) call('logout', T).catch(() => {}); showLogin(); }
+function logout() { if (!confirm('Log out from this phone? / इस फ़ोन से लॉग आउट करें?')) return; if (T) call('logout', T).catch(() => {}); showLogin(); }
 async function start() {
   let cached = null; try { cached = JSON.parse(localStorage.getItem('att_boot') || 'null'); } catch (e) {}
   if (cached && cached.tok === T && cached.b && cached.b.today === new Date().toISOString().slice(0, 10)) {   // instant open from memory, refresh in background
@@ -393,7 +435,7 @@ function paintShell(refreshOnly) {
   $('mb-sl').classList.toggle('hide', B.me.Role !== 'admin');
   document.querySelector('nav a[data-t="punch"]').classList.toggle('hide', !B.settings.MobilePunch);
   $('empCard').classList.toggle('hide', B.me.Role !== 'admin');
-  $('pinCard').classList.toggle('hide', !mgr);
+
   $('meCard').innerHTML = meHtml();
   if (refreshOnly) { if (!$('t-punch').classList.contains('hide')) renderPunch(); return; }
   calYM = B.today.slice(0, 7); calEmp = null;
@@ -405,7 +447,10 @@ function paintShell(refreshOnly) {
 window.onload = async () => {
   if (location.protocol === 'file:') { showLogin('Open the app from its https:// GitHub link, not as a file.'); return; }
   if (!USE_FETCH && !(window.google && google.script)) { showLogin('Setup problem: API_URL is not set in index.html. Ask the admin.'); return; }
-  if (T) { try { await start(); cleanUrl(); return; } catch (e) {} }
+  if (T) {
+    try { await start(); cleanUrl(); return; }
+    catch (e) { if (T) { lgErr(''); $('loginV').classList.add('hide'); toast('No internet. Retrying… / इंटरनेट नहीं है', 5000); setTimeout(() => location.reload(), 8000); return; } }
+  }
   if (SETUP_CODE) {
     try { const r = await run(call('redeemCode', SETUP_CODE, deviceLabel()), 'Setting up your phone…'); saveToken(r.token); await start(); toast('Phone set up ✓ Tap Me → Install app.', 6000); }
     catch (e) { showLogin(e.message); }
@@ -741,16 +786,16 @@ function edLoad() {
   const e = EMPS.find(x => x.EmpID === $('edSel').value) || { EmpID: '', Name: '', Phone: '', Role: 'employee', ManagerID: '', Site: 'ANY', ShiftStart: '', ShiftEnd: '', WeeklyOff: 'Sun', Active: true };
   $('edId').value = e.EmpID; $('edId').disabled = !!e.EmpID; $('edName').value = e.Name; $('edPhone').value = e.Phone; $('edRole').value = e.Role;
   $('edMgr').value = e.ManagerID; $('edSite').value = e.Site; $('edS').value = e.ShiftStart; $('edE').value = e.ShiftEnd; $('edOff').value = e.WeeklyOff; $('edAct').value = e.Active ? '1' : '0';
-  $('pinWrap').classList.toggle('hide', !!e.EmpID);
+
   $('edST').value = e.SalaryType === 'HOURLY' ? 'HOURLY' : 'MONTHLY'; $('edMS').value = e.MonthlySalary || ''; $('edHR').value = e.HourlyRate || ''; $('edMID').value = e.MachineID || ''; stForm();
 }
 async function edSave() {
   const m = await run(call('saveEmployee', T, { EmpID: $('edId').value, Name: $('edName').value, Phone: $('edPhone').value, Role: $('edRole').value, ManagerID: $('edMgr').value, Site: $('edSite').value, ShiftStart: $('edS').value, ShiftEnd: $('edE').value, WeeklyOff: $('edOff').value, Active: $('edAct').value === '1', Pin: $('edPin').value, SalaryType: $('edST').value, MonthlySalary: $('edMS').value, HourlyRate: $('edHR').value, MachineID: $('edMID').value }));
   toast(m); loadAdmin();
 }
-async function edReset() { if (!$('edSel').value) return toast('Pick an employee'); toast(await run(call('resetPin', T, $('edSel').value, '1234'))); }
+async function edReset() { if (!$('edSel').value) return toast('Pick an employee'); if (!confirm('Clear this person\'s password? They will make a new one at next login.')) return; toast(await run(call('resetPassword', T, $('edSel').value)), 5000); }
 async function buildIO() { toast(await run(call('buildInOutApp', T, $('ioFrom').value, $('ioTo').value)), 5000); }
-async function chgPin() { toast(await run(call('changePin', T, $('op').value, $('np').value))); $('op').value = $('np').value = ''; }
+async function chgPin() { toast(await run(call('changePassword', T, $('op').value, $('np').value))); $('op').value = $('np').value = ''; }
 </script>
 </body>
 </html>
