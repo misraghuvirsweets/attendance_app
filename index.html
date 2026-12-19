@@ -241,15 +241,22 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:7px 4px;b
           <div id="lkList" class="list"></div>
         </div>
         <div class="card"><h3>⬆ Import biometric machine data</h3>
-          <p class="muted">Export the attendance log from the fingerprint machine (pendrive or its PC software) as <b>Excel / CSV / TXT / DAT</b>, then choose the file here. Old punches are skipped automatically, so you can upload the same file again.</p>
+          <p class="muted">Choose the attendance file: the Attendo <b>Daily Punch Report</b> (.xlsx), or the fingerprint machine's log as <b>Excel / CSV / TXT / DAT</b>. Old punches are skipped automatically, so you can upload the same file again.</p>
           <input type="file" id="bioFile" accept=".xls,.xlsx,.csv,.txt,.dat,.log">
           <button class="full g" onclick="importBio()">Import punches</button>
           <div id="bioOut" class="muted" style="margin-top:8px"></div>
         </div>
+        <div class="card"><h3>👥 Import employees</h3>
+          <p class="muted">Upload your <b>Employee Master</b> (Emp ID, Employee Name, Department, Designation, Pay Type, Rate, Monthly Pay, Mobile) or an Attendo <b>Daily Punch Report</b>. New people are added, existing ones updated. Excel or CSV.</p>
+          <input type="file" id="empFile" accept=".xls,.xlsx,.csv,.txt">
+          <button class="full g" onclick="importEmpFile()">Import employees</button>
+          <div id="empOut" class="muted" style="margin-top:8px"></div>
+        </div>
         <div class="card"><h3>⬇ Export to Excel</h3>
           <div class="row"><div><label>From</label><input type="date" id="exFrom"></div><div><label>To</label><input type="date" id="exTo"></div></div>
-          <button class="full g" onclick="exportExcel()">Download Excel (.xlsx)</button>
-          <p class="muted">Sheets: Summary (full/half/absent/hours per person), Daily In-Out, Salary (when one month is picked).</p>
+          <button class="full g" onclick="exportAttendo()">📄 Daily Punch Report (Attendo format)</button>
+          <button class="full o" onclick="exportExcel()">📊 Summary + Daily In-Out + Salary</button>
+          <p class="muted"><b>Daily Punch Report</b>: Employee ID, Name, Department, Designation + one column per date with all punch times, exactly like Attendo.</p>
         </div>
         <div class="card"><h3>Payroll in/out sheet</h3>
           <div class="row"><div><label>From</label><input type="date" id="ioFrom"></div><div><label>To</label><input type="date" id="ioTo"></div></div>
@@ -261,7 +268,8 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:7px 4px;b
           <div class="row"><div><label>Manager ID</label><input id="edMgr" autocomplete="off"></div><div><label>Site: ANY = all shops</label><input id="edSite" value="ANY" list="siteList"><datalist id="siteList"></datalist></div></div>
           <div class="row"><div><label>Shift start (blank = flexible)</label><input id="edS" type="time"></div><div><label>Shift end (optional)</label><input id="edE" type="time"></div></div>
           <div class="row"><div><label>Weekly off (Sun or Sat,Sun)</label><input id="edOff" value="Sun"></div><div><label>Active</label><select id="edAct"><option value="1">Yes</option><option value="0">No</option></select></div></div>
-          <div class="row"><div><label>Machine ID (user no. in fingerprint machine)</label><input id="edMID" inputmode="numeric" placeholder="e.g. 12"></div><div></div></div>
+          <div class="row"><div><label>Machine ID (user no. in fingerprint machine)</label><input id="edMID" inputmode="numeric" placeholder="e.g. 12"></div><div><label>Department</label><input id="edDep" list="depList" placeholder="Counter"><datalist id="depList"></datalist></div></div>
+          <div class="row"><div><label>Designation</label><input id="edDes" list="desList" placeholder="Counter"><datalist id="desList"></datalist></div><div></div></div>
           <div class="row"><div><label>Salary type</label><select id="edST" onchange="stForm()"><option value="MONTHLY">Monthly fixed</option><option value="HOURLY">Hourly</option></select></div><div id="edMSw"><label>Monthly salary ₹</label><input id="edMS" inputmode="decimal" placeholder="15000"></div><div id="edHRw" class="hide"><label>Hourly rate ₹</label><input id="edHR" inputmode="decimal" placeholder="80"></div></div>
           <div id="pinWrap" class="hide"><input id="edPin" value="1234"></div>
           <p class="muted">Staff log in with this WhatsApp/mobile number and make their own password the first time.</p>
@@ -529,29 +537,112 @@ function loadXLSX() {
   if (window.XLSX) return Promise.resolve();
   return new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js'; sc.onload = res; sc.onerror = () => rej(new Error('Could not load Excel tool. Check internet.')); document.head.appendChild(sc); });
 }
+/* Attendo "Daily Punch Report" and Employee Master readers */
+function bioMatrix(table) {
+  // header row: first column "Employee ID"-like, and 3+ columns that are dates
+  for (let h = 0; h < Math.min(table.length, 15); h++) {
+    const head = (table[h] || []).map(c => String(c == null ? '' : c).trim());
+    const dcols = []; head.forEach((c, i) => { const d = bioDate(c); if (d) dcols.push([i, d]); });
+    if (dcols.length < 3) continue;
+    const low = head.map(c => c.toLowerCase());
+    const ci = re => low.findIndex(c => re.test(c));
+    const idC = Math.max(0, ci(/emp.*(id|code|no)|^id$|user.*id|code/)), nmC = ci(/name/), dpC = ci(/depart/), dsC = ci(/design/);
+    const punches = [], emps = [];
+    for (let r = h + 1; r < table.length; r++) {
+      const row = (table[r] || []).map(c => String(c == null ? '' : c).trim());
+      const id = row[idC]; if (!id) continue;
+      emps.push({ id: id, name: nmC >= 0 ? row[nmC] : '', dept: dpC >= 0 ? row[dpC] : '', desig: dsC >= 0 ? row[dsC] : '' });
+      dcols.forEach(([i, d]) => {
+        String(row[i] || '').split(/\r?\n|,|;|\s{2,}|\s(?=\d{1,2}:\d{2})/).forEach(part => { const t = bioTime(part); if (t) punches.push({ mid: id, date: d, time: t }); });
+      });
+    }
+    return { punches: punches, emps: emps };
+  }
+  return null;
+}
+function empMaster(table) {
+  for (let h = 0; h < Math.min(table.length, 10); h++) {
+    const low = (table[h] || []).map(c => String(c == null ? '' : c).trim().toLowerCase());
+    const ci = re => low.findIndex(c => re.test(c));
+    const idC = ci(/emp.*(id|code|no)|^id$|machine/), nmC = ci(/name/);
+    if (idC < 0 || nmC < 0) continue;
+    const dpC = ci(/depart/), dsC = ci(/design/), ptC = ci(/pay.?type|salary.?type/), rtC = ci(/^rate|rate \(/), mpC = ci(/monthly.?pay|monthly.?salary|^salary$/), phC = ci(/mobile|phone|whatsapp/);
+    const out = [];
+    for (let r = h + 1; r < table.length; r++) {
+      const row = (table[r] || []).map(c => String(c == null ? '' : c).trim()), g = i => i >= 0 ? row[i] : '';
+      if (!g(idC) || !g(nmC)) continue;
+      out.push({ id: g(idC), name: g(nmC), dept: g(dpC), desig: g(dsC), payType: g(ptC), rate: g(rtC), monthly: g(mpC), phone: g(phC) });
+    }
+    return out;
+  }
+  return [];
+}
+
+async function readTable(f) {
+  if (/\.(xlsx?|xlsm)$/i.test(f.name)) {
+    await loadXLSX();
+    const wb = XLSX.read(await f.arrayBuffer(), { type: 'array', cellDates: true });
+    let t = []; wb.SheetNames.forEach(n => t = t.concat(XLSX.utils.sheet_to_json(wb.Sheets[n], { header: 1, raw: false, dateNF: 'yyyy-mm-dd hh:mm:ss', defval: '' })));
+    return t;
+  }
+  return bioSplitText(await f.text());
+}
 async function importBio() {
-  const f = $('bioFile').files[0]; if (!f) return toast('Choose the machine file first');
+  const f = $('bioFile').files[0]; if (!f) return toast('Choose the file first');
   busy(true, 'Reading file…');
   try {
-    let table;
-    if (/\.(xlsx?|xlsm)$/i.test(f.name)) {
-      await loadXLSX();
-      const wb = XLSX.read(await f.arrayBuffer(), { type: 'array', cellDates: true });
-      table = [];
-      wb.SheetNames.forEach(n => table = table.concat(XLSX.utils.sheet_to_json(wb.Sheets[n], { header: 1, raw: false, dateNF: 'yyyy-mm-dd hh:mm:ss', defval: '' })));
-    } else table = bioSplitText(await f.text());
-    const rows = bioRows(table);
-    if (!rows.length) throw new Error('No date/time punches found in this file. Send me a sample of the file format.');
+    const table = await readTable(f);
+    const mx = bioMatrix(table);                 // Attendo "Daily Punch Report" layout?
+    const rows = mx ? mx.punches : bioRows(table);
+    if (!rows.length) throw new Error('No punches found in this file. Send a sample of the file to the developer.');
+    if (mx && mx.emps.length && B.me.Role === 'admin') {   // make sure every person in the report exists
+      busy(false);
+      if (confirm('This is an Attendo-style report with ' + mx.emps.length + ' employees.\n\nAdd anyone who is not in the app yet (with Department & Designation)?')) {
+        busy(true, 'Adding employees…');
+        const r = await call('importEmployees', T, mx.emps);
+        toast(r.msg, 5000);
+      }
+    }
     busy(true, 'Uploading ' + rows.length + ' punches…');
     const out = [];
-    for (let i = 0; i < rows.length; i += 3000) out.push(await call('importPunches', T, rows.slice(i, i + 3000), f.name));   // big files in parts
+    for (let i = 0; i < rows.length; i += 3000) out.push(await call('importPunches', T, rows.slice(i, i + 3000), f.name, !!mx));
     const added = out.reduce((x, r) => x + r.added, 0), dup = out.reduce((x, r) => x + r.duplicate, 0);
     const unk = [...new Set([].concat(...out.map(r => r.unknown)))];
-    $('bioOut').innerHTML = `✅ <b>${added}</b> new punches added · ${dup} already there · ${rows.length} read from file` +
-      (unk.length ? `<br>⚠ <b>Machine IDs not linked:</b> ${unk.map(esc).join(', ')}<br>Open Employees, pick the person, fill <b>Machine ID</b>, save, then import again.` : '');
+    $('bioOut').innerHTML = `✅ <b>${added}</b> new punches added · ${dup} already there · ${rows.length} read from file` + (mx ? ' (Attendo report format)' : '') +
+      (unk.length ? `<br>⚠ <b>IDs not linked to anyone:</b> ${unk.map(esc).join(', ')}<br>Open Employees, pick the person, fill <b>Machine ID</b>, save, then import again.` : '');
     try { localStorage.removeItem('att_dash'); } catch (e) {}
   } catch (e) { toast(e.message, 7000); $('bioOut').textContent = e.message; }
   finally { busy(false); $('bioFile').value = ''; }
+}
+async function importEmpFile() {
+  const f = $('empFile').files[0]; if (!f) return toast('Choose the file first');
+  busy(true, 'Reading file…');
+  try {
+    const table = await readTable(f);
+    let list = empMaster(table);
+    if (!list.length) { const mx = bioMatrix(table); if (mx) list = mx.emps; }
+    if (!list.length) throw new Error('Could not find "Emp ID" and "Employee Name" columns in this file.');
+    busy(false);
+    if (!confirm(list.length + ' employees found. Add new ones and update Department / Designation / Pay type / Rate / Mobile of existing ones?')) return;
+    busy(true, 'Saving employees…');
+    const r = await call('importEmployees', T, list);
+    $('empOut').textContent = '✅ ' + r.msg; toast(r.msg, 5000); loadAdmin();
+  } catch (e) { toast(e.message, 7000); $('empOut').textContent = e.message; }
+  finally { busy(false); $('empFile').value = ''; }
+}
+/* Attendo-style "Daily Punch Report" Excel */
+async function exportAttendo() {
+  const from = $('exFrom').value, to = $('exTo').value;
+  busy(true, 'Preparing Daily Punch Report…');
+  try {
+    await loadXLSX();
+    const d = await call('exportPunchMatrix', T, from, to);
+    const ws = XLSX.utils.aoa_to_sheet([d.head].concat(d.rows));
+    ws['!cols'] = [{ wch: 12 }, { wch: 24 }, { wch: 15 }, { wch: 15 }].concat(d.head.slice(4).map(() => ({ wch: 13 })));
+    const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Daily Punch Report');
+    XLSX.writeFile(wb, 'daily_punch_report_' + from + '_to_' + to + '.xlsx');
+    toast('✓ Daily Punch Report downloaded');
+  } catch (e) { toast(e.message, 6000); } finally { busy(false); }
 }
 function exportPrompt() { tab('team'); mTab('ad'); setTimeout(() => $('exFrom').scrollIntoView({ behavior: 'smooth', block: 'center' }), 300); }
 async function exportExcel() {
@@ -757,6 +848,8 @@ async function loadTeam() {
 /* ---------- admin ---------- */
 async function loadAdmin() {
   EMPS = await run(call('listEmployees', T));
+  const uniq = k => [...new Set(EMPS.map(e => e[k]).filter(Boolean))].sort();
+  $('depList').innerHTML = uniq('Department').map(x => `<option value="${esc(x)}">`).join(''); $('desList').innerHTML = uniq('Designation').map(x => `<option value="${esc(x)}">`).join('');
   $('edSel').innerHTML = '<option value="">+ Add new employee</option>' + EMPS.map(e => `<option value="${esc(e.EmpID)}">${esc(e.Name)} (${esc(e.EmpID)})</option>`).join('');
   loadLinks();
   call('sitesList', T).then(l => { $('siteList').innerHTML = ['ANY', 'FIELD'].concat(l).map(x => `<option value="${esc(x)}">`).join(''); }).catch(() => {});
@@ -787,10 +880,10 @@ function edLoad() {
   $('edId').value = e.EmpID; $('edId').disabled = !!e.EmpID; $('edName').value = e.Name; $('edPhone').value = e.Phone; $('edRole').value = e.Role;
   $('edMgr').value = e.ManagerID; $('edSite').value = e.Site; $('edS').value = e.ShiftStart; $('edE').value = e.ShiftEnd; $('edOff').value = e.WeeklyOff; $('edAct').value = e.Active ? '1' : '0';
 
-  $('edST').value = e.SalaryType === 'HOURLY' ? 'HOURLY' : 'MONTHLY'; $('edMS').value = e.MonthlySalary || ''; $('edHR').value = e.HourlyRate || ''; $('edMID').value = e.MachineID || ''; stForm();
+  $('edST').value = e.SalaryType === 'HOURLY' ? 'HOURLY' : 'MONTHLY'; $('edMS').value = e.MonthlySalary || ''; $('edHR').value = e.HourlyRate || ''; $('edMID').value = e.MachineID || ''; $('edDep').value = e.Department || ''; $('edDes').value = e.Designation || ''; stForm();
 }
 async function edSave() {
-  const m = await run(call('saveEmployee', T, { EmpID: $('edId').value, Name: $('edName').value, Phone: $('edPhone').value, Role: $('edRole').value, ManagerID: $('edMgr').value, Site: $('edSite').value, ShiftStart: $('edS').value, ShiftEnd: $('edE').value, WeeklyOff: $('edOff').value, Active: $('edAct').value === '1', Pin: $('edPin').value, SalaryType: $('edST').value, MonthlySalary: $('edMS').value, HourlyRate: $('edHR').value, MachineID: $('edMID').value }));
+  const m = await run(call('saveEmployee', T, { EmpID: $('edId').value, Name: $('edName').value, Phone: $('edPhone').value, Role: $('edRole').value, ManagerID: $('edMgr').value, Site: $('edSite').value, ShiftStart: $('edS').value, ShiftEnd: $('edE').value, WeeklyOff: $('edOff').value, Active: $('edAct').value === '1', Pin: $('edPin').value, SalaryType: $('edST').value, MonthlySalary: $('edMS').value, HourlyRate: $('edHR').value, MachineID: $('edMID').value, Department: $('edDep').value, Designation: $('edDes').value }));
   toast(m); loadAdmin();
 }
 async function edReset() { if (!$('edSel').value) return toast('Pick an employee'); if (!confirm('Clear this person\'s password? They will make a new one at next login.')) return; toast(await run(call('resetPassword', T, $('edSel').value)), 5000); }
