@@ -33,7 +33,7 @@ nav a span{display:block;font-size:21px}nav a.on{color:var(--b);font-weight:700}
 .muted{color:#6b7684;font-size:13px}
 .row{display:flex;gap:8px}.row>*{flex:1}
 .pill{display:inline-block;padding:3px 9px;border-radius:20px;font-size:12px;font-weight:600;color:#fff}
-.green{background:var(--g)}.orange{background:var(--o)}.yellow{background:var(--y);color:#222}.blue{background:var(--bl)}.red{background:var(--r)}.grey{background:var(--gr)}
+.green{background:var(--g)}.orange{background:#f57c00}.purple{background:#8e24aa}.yellow{background:var(--y);color:#222}.blue{background:var(--bl)}.red{background:var(--r)}.grey{background:var(--gr)}
 .fmsg{margin:10px 0;font-size:15px;color:#33404f;text-align:center}
 button.huge{font-size:20px;padding:18px}
 .who{font-size:26px;font-weight:700;margin:4px 0}
@@ -43,6 +43,9 @@ button.huge{font-size:20px;padding:18px}
 .cal .h{font-size:11px;color:#6b7684;font-weight:600}
 .cal .d{aspect-ratio:1;border-radius:9px;display:flex;align-items:center;justify-content:center;font-weight:600;background:#eef1f5;cursor:pointer;font-size:14px}
 .cal .d.today{outline:2px solid var(--b)}
+.cal .d.green{background:#2e9e5b;color:#fff}.cal .d.orange{background:#f57c00;color:#fff}.cal .d.red{background:#e04848;color:#fff}
+.cal .d.purple{background:#8e24aa;color:#fff}.cal .d.blue{background:#2f80ed;color:#fff}.cal .d.grey{background:#c5cbd3;color:#333}.cal .d.yellow{background:#e6b400;color:#222}
+.cal .d.today{outline:3px solid #1f3a5f;outline-offset:2px}
 .list .it{border-bottom:1px solid #eef0f3;padding:10px 0}.list .it:last-child{border:0}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:80px;background:#222;color:#fff;padding:12px 16px;border-radius:10px;z-index:20;max-width:90%;font-size:14px}
 .legend span{margin-right:8px;font-size:12px}
@@ -53,7 +56,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:7px 4px;b
 .kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:12px}
 .kpi{background:#fff;border-radius:14px;padding:14px;box-shadow:0 1px 3px rgba(0,0,0,.07);border-top:4px solid #cfd6df}
 .kpi b{display:block;font-size:26px}.kpi span{font-size:12px;color:#6b7684}
-.kpi.g{border-color:var(--g)}.kpi.r{border-color:var(--r)}.kpi.y{border-color:var(--y)}.kpi.b{border-color:var(--bl)}.kpi.o{border-color:var(--o)}
+.kpi.g{border-color:var(--g)}.kpi.p{border-color:#8e24aa}.kpi.r{border-color:var(--r)}.kpi.y{border-color:var(--y)}.kpi.b{border-color:var(--bl)}.kpi.o{border-color:var(--o)}
 .bars{display:flex;align-items:flex-end;gap:3px;height:140px;margin:8px 0}
 .bar{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;position:relative;min-width:6px}
 .bar .bP{background:var(--g);border-radius:3px 3px 0 0}.bar .bA{background:var(--r);opacity:.8}
@@ -213,7 +216,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:7px 4px;b
         <div class="row" style="align-items:center"><button class="o" style="flex:0" onclick="calMove(-1)">‹</button><h3 id="calTitle" style="text-align:center;margin:0"></h3><button class="o" style="flex:0" onclick="calMove(1)">›</button></div>
         <div id="calWho" class="muted" style="text-align:center;margin:6px 0"></div>
         <div class="cal" id="cal"></div>
-        <div class="legend" style="margin-top:10px"><span><i class="pill green">&nbsp;</i> Full day</span><span><i class="pill yellow">&nbsp;</i> Short/late/half</span><span><i class="pill orange">&nbsp;</i> Missing punch</span><span><i class="pill blue">&nbsp;</i> Leave/WFH/Travel</span><span><i class="pill red">&nbsp;</i> Absent</span><span><i class="pill grey">&nbsp;</i> Off</span></div>
+        <div class="legend" style="margin-top:10px"><span><i class="pill green">&nbsp;</i> Present</span><span><i class="pill orange">&nbsp;</i> Short Duty (5+ hrs)</span><span><i class="pill red">&nbsp;</i> Absent / less than 5 hrs</span><span><i class="pill purple">&nbsp;</i> Missing punch</span><span><i class="pill blue">&nbsp;</i> Leave/WFH</span><span><i class="pill grey">&nbsp;</i> Off</span></div>
         <div id="calSum" class="muted" style="margin-top:8px"></div>
       </div>
       <div class="card hide" id="dayCard"></div>
@@ -374,6 +377,7 @@ const HI = {
  'Send to manager on WhatsApp':'मैनेजर को WhatsApp पर भेजें','No requests yet':'अभी कोई आवेदन नहीं','Nothing pending 🎉':'कुछ बाकी नहीं 🎉',
  'Approve':'मंज़ूर','Reject':'नामंज़ूर','Pending':'बाकी','Approved':'मंज़ूर','Rejected':'नामंज़ूर',
  '📲 Install app on this phone':'📲 इस फ़ोन पर ऐप इंस्टॉल करें','Log out this phone':'इस फ़ोन से लॉग आउट','None 👍':'कोई नहीं 👍','No punches':'कोई पंच नहीं',
+ 'Present (full duty)':'हाज़िर (पूरी ड्यूटी)','Short Duty':'कम ड्यूटी','Short Duty (5+ hrs)':'कम ड्यूटी (5+ घंटे)','Absent / less than 5 hrs':'गैरहाज़िर / 5 घंटे से कम','Leave/WFH':'छुट्टी/घर से',
  'Full days':'पूरे दिन','Half days':'आधे दिन','📅 My calendar':'📅 मेरा कैलेंडर','Login with your mobile number':'मोबाइल नंबर से लॉग इन करें','Manual entry':'मैन्युअल एंट्री',
  'Present':'हाज़िर','Weekly off':'साप्ताहिक छुट्टी','Late':'लेट','Half day':'आधा दिन','Short hours':'कम घंटे','Leave':'छुट्टी','WFH':'घर से काम','Travel':'यात्रा','Gate Pass':'गेट पास','Missed Punch':'छूटा पंच','Half Day Leave':'आधे दिन की छुट्टी'
 };
@@ -897,8 +901,8 @@ function paintDash(d) {
   } else {
     const r = d.rows[0] || {};
     const tp = B.todayPunches || [], st = tp.length % 2 ? 'Inside' : tp.length ? 'Outside' : 'Not in';
-    $('dKpi').innerHTML = tile(st, 'Today', tp.length % 2 ? 'g' : '') + tile(r.hours || '00:00', 'Hours this month', 'g') + tile(r.full || 0, 'Full days', 'g', "tab('cal')") + tile(r.half || 0, 'Half days', 'y', "tab('cal')") +
-      tile(r.orange || 0, 'Missing punches', 'o', "tab('cal')") + tile(r.red || 0, 'Absent', 'r', "tab('cal')") + tile(r.blue || 0, 'Leave/WFH', 'b') + tile((r.attPct || 0) + '%', 'Attendance');
+    $('dKpi').innerHTML = tile(st, 'Today', tp.length % 2 ? 'g' : '') + tile(r.hours || '00:00', 'Hours this month', 'g') + tile(r.full || 0, 'Present (full duty)', 'g', "tab('cal')") + tile(r.short || 0, 'Short Duty', 'o', "tab('cal')") +
+      tile(r.purple || 0, 'Missing punches', 'p', "tab('cal')") + tile(r.red || 0, 'Absent', 'r', "tab('cal')") + tile(r.blue || 0, 'Leave/WFH', 'b') + tile((r.attPct || 0) + '%', 'Attendance');
     $('dActions').innerHTML = `<div class="row">${B.settings.MobilePunch ? '<button class="g huge" onclick="tab(\'punch\')">⏱ Punch now</button>' : ''}<button class="g" onclick="tab('cal')">📅 My calendar</button><button class="o" onclick="tab('req')">📝 Leave / request</button></div>`;
   }
   const past = d.trend.filter(x => x.date <= B.today), max = Math.max(1, ...past.map(x => x.present + x.absent));
@@ -909,8 +913,8 @@ function paintDash(d) {
   $('dLive').innerHTML = (d.live || []).map(x => `<div class="lv" onclick="calEmp='${esc(x.EmpID)}';tab('cal')"><div><b>${esc(x.Name)}</b> ${x.inside ? '<span class="pill green">Inside</span>' : ''}</div><div><span class="pill ${x.color || 'grey'}">${esc(x.status)}</span></div><div class="muted">${esc(x.times || 'No punches')}</div></div>`).join('') || '<span class="muted">No staff</span>';
   $('dMiss').innerHTML = d.missing.length ? d.missing.map(x => `<div class="it"><b>${esc(x.Name)}</b> · ${esc(x.date)} ${mgr ? '' : `<button class="y" style="padding:6px 10px;font-size:13px" onclick="fixMissing('${esc(x.date)}')">Fix</button>`}</div>`).join('') : '<span class="muted">None 👍</span>';
   $('dTableT').textContent = mgr ? 'Monthly summary: tap a name for their calendar' : 'This month';
-  $('dTable').innerHTML = '<tr><th>Name</th><th>Present</th><th>Full</th><th>Half</th><th>Hours</th><th>Short/Late</th><th>Missing</th><th>Absent</th><th>Leave</th><th>Att %</th></tr>' +
-    d.rows.map(r => `<tr onclick="calEmp='${esc(r.EmpID)}';tab('cal')" style="cursor:pointer"><td><b>${esc(r.Name)}</b></td><td>${r.green + r.yellow + r.orange}</td><td>${r.full || 0}</td><td>${r.half || 0}</td><td>${esc(r.hours)}</td><td>${r.yellow}</td><td>${r.orange ? '<span class="pill orange">' + r.orange + '</span>' : 0}</td><td>${r.red ? '<span class="pill red">' + r.red + '</span>' : 0}</td><td>${r.blue}</td><td>${r.attPct}%</td></tr>`).join('');
+  $('dTable').innerHTML = '<tr><th>Name</th><th>Present</th><th>Full</th><th>Short Duty</th><th>&lt;5 hrs</th><th>Hours</th><th>Missing</th><th>Absent</th><th>Leave</th><th>Att %</th></tr>' +
+    d.rows.map(r => `<tr onclick="calEmp='${esc(r.EmpID)}';tab('cal')" style="cursor:pointer"><td><b>${esc(r.Name)}</b></td><td>${r.present || 0}</td><td>${r.full || 0}</td><td>${r.short ? '<span class="pill orange">' + r.short + '</span>' : 0}</td><td>${r.half || 0}</td><td>${esc(r.hours)}</td><td>${r.purple ? '<span class="pill purple">' + r.purple + '</span>' : 0}</td><td>${r.red ? '<span class="pill red">' + r.red + '</span>' : 0}</td><td>${r.blue}</td><td>${r.attPct}%</td></tr>`).join('');
 }
 
 /* ---------- calendar ---------- */
@@ -925,13 +929,13 @@ async function loadCal() {
   window._days = r.days;
   r.days.forEach((d, i) => h += `<div class="d ${d.color} ${d.date === B.today ? 'today' : ''}" onclick="showDay(${i})">${+d.date.slice(8)}</div>`);
   $('cal').innerHTML = h;
-  const s = r.summary; $('calSum').textContent = `Full ${s.green} · Short/late ${s.yellow} · Missing punch ${s.orange} · Leave/WFH ${s.blue} · Absent ${s.red} · Off ${s.grey} · Total ${r.totalHours} hrs`;
+  const s = r.summary; $('calSum').textContent = `Present ${s.green} · Short Duty ${s.orange} · Absent ${s.red} · Missing punch ${s.purple} · Leave/WFH ${s.blue} · Off ${s.grey} · Total ${r.totalHours} hrs`;
   $('dayCard').classList.add('hide');
 }
 function showDay(i) {
   const d = window._days[i];
   $('dayCard').classList.remove('hide');
-  $('dayCard').innerHTML = `<h3>${new Date(d.date + 'T12:00').toDateString()}</h3>${d.status ? '<span class="pill ' + d.color + '">' + esc(d.status) + '</span>' : ''} ${d.note ? '<span class="pill blue">' + esc(d.note) + '</span>' : ''}<div class="list" style="margin-top:8px">${d.punches.length ? d.punches.map(p => `<div class="it"><b>${esc(p.Time)}</b> · <span class="pill ${p.Type === 'IN' ? 'green' : 'red'}">${p.Type}</span> ${p.Flag ? '<span class="muted">' + esc(p.Flag) + '</span>' : ''} <span class="muted">${esc(p.Site || '')}</span> ${p.MarkedBy ? '<span class="muted">(by ' + esc(p.MarkedBy) + ')</span>' : ''}</div>`).join('') + `<div class="it"><b>Worked: ${esc(d.worked)}</b> · ${d.count} punches</div>` : '<span class="muted">No punches</span>'}</div>${d.color === 'orange' && !calEmp ? `<button class="full y" onclick="fixMissing('${esc(d.date)}')">Fix missing punch</button>` : ''}`;
+  $('dayCard').innerHTML = `<h3>${new Date(d.date + 'T12:00').toDateString()}</h3>${d.status ? '<span class="pill ' + d.color + '">' + esc(d.status) + '</span>' : ''} ${d.note ? '<span class="pill blue">' + esc(d.note) + '</span>' : ''}<div class="list" style="margin-top:8px">${d.punches.length ? d.punches.map(p => `<div class="it"><b>${esc(p.Time)}</b> · <span class="pill ${p.Type === 'IN' ? 'green' : 'red'}">${p.Type}</span> ${p.Flag ? '<span class="muted">' + esc(p.Flag) + '</span>' : ''} <span class="muted">${esc(p.Site || '')}</span> ${p.MarkedBy ? '<span class="muted">(by ' + esc(p.MarkedBy) + ')</span>' : ''}</div>`).join('') + `<div class="it"><b>Worked: ${esc(d.worked)}</b> · ${d.count} punches</div>` : '<span class="muted">No punches</span>'}</div>${d.color === 'purple' && !calEmp ? `<button class="full y" onclick="fixMissing('${esc(d.date)}')">Fix missing punch</button>` : ''}`;
 }
 
 /* ---------- requests ---------- */
