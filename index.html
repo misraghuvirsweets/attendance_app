@@ -606,16 +606,27 @@ function bioMatrix(table) {
 }
 function empMaster(table) {
   for (let h = 0; h < Math.min(table.length, 10); h++) {
-    const low = (table[h] || []).map(c => String(c == null ? '' : c).trim().toLowerCase());
-    const ci = re => low.findIndex(c => re.test(c));
-    const idC = ci(/emp.*(id|code|no)|^id$|machine/), nmC = ci(/name/);
+    const low = (table[h] || []).map(c => String(c == null ? '' : c).replace(/\*/g, '').trim().toLowerCase());
+    const ci = (...res) => { for (const re of res) { const i = low.findIndex(c => re.test(c)); if (i >= 0) return i; } return -1; };
+    // works with the Payroll "Employee Master" (Emp ID, Employee Name…) and the Attendo employee export (Code*, Employee Name*…)
+    const idC = ci(/^emp(loyee)?\s*(id|code|no\.?)$/, /^code$/, /^(employee\s*)?code$/, /^id$/, /machine/, /emp.*(id|code)/);
+    const nmC = ci(/^employee\s*name$/, /^name$/, /^(full\s*)?name/, /name/);
     if (idC < 0 || nmC < 0) continue;
-    const dpC = ci(/depart/), dsC = ci(/design/), ptC = ci(/pay.?type|salary.?type/), rtC = ci(/^rate|rate \(/), mpC = ci(/monthly.?pay|monthly.?salary|^salary$/), phC = ci(/mobile|phone|whatsapp/);
+    const dpC = ci(/^department(\s*name)?$/, /depart/), dsC = ci(/^designation(\s*name)?$/, /design/);
+    const ptC = ci(/^pay\s*type$/, /^salary\s*type$/, /pay.?type|salary.?type/);
+    const rtC = ci(/^rate/, /hourly\s*rate/);
+    const mpC = ci(/^monthly\s*pay$/, /monthly.?(pay|salary)/, /^salary$/);
+    const phC = ci(/^mobile\s*(no|number)$/, /mobile\s*(no|number)/, /^(phone|whatsapp)/, /^mobile$/);
+    const stC = ci(/^status$/);
     const out = [];
     for (let r = h + 1; r < table.length; r++) {
-      const row = (table[r] || []).map(c => String(c == null ? '' : c).trim()), g = i => i >= 0 ? row[i] : '';
+      const row = (table[r] || []).map(c => String(c == null ? '' : c).trim()), g = i => i >= 0 ? (row[i] || '') : '';
       if (!g(idC) || !g(nmC)) continue;
-      out.push({ id: g(idC), name: g(nmC), dept: g(dpC), desig: g(dsC), payType: g(ptC), rate: g(rtC), monthly: g(mpC), phone: g(phC) });
+      const pt = g(ptC), sal = g(mpC), hourly = /hour/i.test(pt);
+      out.push({ id: g(idC), name: g(nmC), dept: g(dpC), desig: g(dsC), payType: pt,
+        rate: g(rtC) || (hourly ? sal : ''),                 // Attendo: "Salary" is the hourly rate for hourly staff
+        monthly: rtC >= 0 ? sal : (hourly ? '' : sal),       // …and the monthly salary for monthly staff
+        phone: g(phC), status: g(stC) });
     }
     return out;
   }
@@ -665,7 +676,7 @@ async function importEmpFile() {
     const table = await readTable(f);
     let list = empMaster(table);
     if (!list.length) { const mx = bioMatrix(table); if (mx) list = mx.emps; }
-    if (!list.length) throw new Error('Could not find "Emp ID" and "Employee Name" columns in this file.');
+    if (!list.length) throw new Error('Could not find the ID column (Emp ID / Code) and the Employee Name column in this file.');
     busy(false);
     if (!confirm(list.length + ' employees found. Add new ones and update Department / Designation / Pay type / Rate / Mobile of existing ones?')) return;
     busy(true, 'Saving employees…');
