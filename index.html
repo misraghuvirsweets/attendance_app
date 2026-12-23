@@ -64,6 +64,23 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:7px 4px;b
 .live{display:grid;grid-template-columns:1fr;gap:8px}
 .lv{border:1px solid #e6eaf0;border-radius:10px;padding:10px;cursor:pointer;display:grid;gap:4px}
 .lv:hover{background:#f6f8fb}
+.prF{display:flex;flex-wrap:wrap;gap:8px}.prF label{display:flex;flex-direction:column;font-size:12px;font-weight:700;color:#1f3a5f;min-width:120px;flex:1}
+.prF select{margin:2px 0 0;background:#fff8e1;border:1.5px solid #f9a825;font-weight:600;padding:8px}
+.prBtns{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.prB{color:#fff;font-size:13px;padding:9px 12px;border-radius:8px;flex:1;min-width:140px}
+.prK{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:10px}
+.prKi{background:#fff;border:2px solid var(--c);border-radius:10px;overflow:hidden;text-align:center}
+.prKi span{display:block;background:var(--c);color:#fff;font-size:12px;font-weight:700;padding:5px}.prKi b{display:block;font-size:22px;color:var(--c);padding:8px 4px}
+.prT{width:100%;border-collapse:collapse;font-size:12px;background:#fff}
+.prT th{background:#1f3a5f;color:#fff;position:sticky;top:0;padding:8px 6px;white-space:normal;min-width:60px;z-index:1}.prT th.g{background:#2e7d32}
+.prT td{padding:6px;border:1px solid #dfe3e8;text-align:center;white-space:nowrap}.prT tbody tr{cursor:pointer}.prT tbody tr:nth-child(even){background:#f7f9fc}
+.prT tbody tr:hover{outline:2px solid #f9a825}.prT tr.zero td{background:#ffebee}
+.prT tfoot td{background:#1f3a5f;color:#fff;font-weight:700;position:sticky;bottom:0}
+.grid{border-collapse:separate;border-spacing:0;font-size:10.5px;background:#fff}
+.grid th{background:#1f3a5f;color:#fff;position:sticky;top:0;z-index:2;padding:6px 4px;min-width:66px;border:1px solid #cfd8dc;font-size:11px}
+.grid td{border:1px solid #cfd8dc;padding:4px;text-align:center;vertical-align:middle;white-space:nowrap;line-height:1.35}
+.grid td.l{text-align:left}.grid .fz0{position:sticky;left:0;z-index:1;min-width:46px}.grid .fz1{position:sticky;left:46px;z-index:1;min-width:150px;text-align:left}
+.grid th.fz0,.grid th.fz1{z-index:3}
+.lg{display:inline-block;padding:3px 8px;border-radius:4px;font-size:12px;margin-right:4px}
 .langBtn{background:transparent;border:1.5px solid rgba(255,255,255,.7);color:#fff;padding:6px 10px;font-size:13px;border-radius:20px}
 #slTable td,#slTable th{white-space:nowrap}
 .list .it{word-break:break-word}
@@ -72,6 +89,8 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:7px 4px;b
 /* tablet */
 @media (min-width:700px){
   .kpis{grid-template-columns:repeat(4,1fr)}
+  .prK{grid-template-columns:repeat(4,1fr)}
+  #m-sl .prHead,#m-sl .prK{grid-column:auto}
   .live{grid-template-columns:1fr 1fr}
   #t-home #dLiveC{grid-column:1/-1}
   #t-home .kpis,#t-home .dash-head,#t-home .wide,#t-home #dActions{grid-column:1/-1}
@@ -100,6 +119,8 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:7px 4px;b
   #tmList{grid-template-columns:1fr 1fr 1fr}
   .live{grid-template-columns:repeat(3,1fr)}
   .kpis{grid-template-columns:repeat(8,1fr)}
+  .prK{grid-template-columns:repeat(7,1fr)}
+  #prEmp .prK{grid-template-columns:repeat(8,1fr)}
   .kpi b{font-size:30px}
   #m-ap .card #apList{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}
   .toast{bottom:30px}
@@ -164,9 +185,9 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:7px 4px;b
     <!-- DASHBOARD -->
     <section id="t-home" class="hide">
       <div class="card dash-head"><div class="row" style="align-items:center"><h3 id="dTitle" style="margin:0"></h3><input type="month" id="dMonth" style="max-width:170px;margin:0" onchange="loadDash()"><button class="o" style="flex:0;padding:9px 12px" onclick="try{localStorage.removeItem('att_dash')}catch(e){};loadDash()">↻</button></div><div class="muted" id="dUpd" style="margin-top:4px"></div></div>
+      <div class="card" id="dActions"></div>
       <div class="kpis" id="dKpi"></div>
       <div class="card wide" id="dLiveC"><h3>🟢 Live today: who is in</h3><div class="live" id="dLive"></div></div>
-      <div class="card" id="dActions"></div>
       <div class="card hide" id="mySalC"><h3>💰 My salary this month</h3><div id="mySal"></div></div>
       <div class="card" id="dTrendC"><h3>Daily attendance</h3><div class="bars" id="dTrend"></div><div class="muted"><i class="pill green">&nbsp;</i> present &nbsp; <i class="pill red">&nbsp;</i> absent</div></div>
       <div class="card" id="dMissC"><h3>⚠ Missing punches (last 7 days)</h3><div id="dMiss" class="list"></div></div>
@@ -218,7 +239,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:7px 4px;b
         <button id="mb-ap" onclick="mTab('ap')">Approvals</button>
         <button id="mb-tm" class="o" onclick="mTab('tm')">Team</button>
         <button id="mb-mk" class="o" onclick="mTab('mk')">Manual entry</button>
-        <button id="mb-sl" class="o" onclick="mTab('sl')">Salary</button>
+        <button id="mb-sl" class="o" onclick="mTab('sl')">Payroll</button>
         <button id="mb-ad" class="o" onclick="mTab('ad')">Admin</button>
       </div>
       <div id="m-ap"><div class="card"><h3>Pending approvals</h3><div id="apList" class="list"></div></div></div>
@@ -227,13 +248,36 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:7px 4px;b
         <p class="muted">If someone could not punch on the machine, search the name and tap IN or OUT. It is saved at the current time and shows who entered it. For a past time, use a Missed Punch request.</p>
         <input id="wkSearch" placeholder="🔍 Search name / नाम खोजें" oninput="renderWorkers()">
         <div id="wkList" class="list"></div></div></div>
-      <div id="m-sl" class="hide"><div class="card">
-        <div class="row" style="align-items:center"><h3 style="margin:0">💰 Salary</h3><input type="month" id="slMonth" style="max-width:170px;margin:0" onchange="loadSalary()"><button style="flex:0" onclick="loadSalary()">↻</button></div>
-        <div id="slSum" class="kpis" style="margin-top:10px"></div>
-        <div class="muted" id="slRule"></div>
-        <div style="overflow-x:auto"><table id="slTable"></table></div>
-        <button class="full" onclick="writeSalary()">Write this month to “Salary” tab (for Accounts)</button>
-      </div></div>
+      <div id="m-sl" class="hide">
+        <div class="card prHead">
+          <h3 style="margin:0 0 8px">📊 Attendance &amp; Payroll Dashboard</h3>
+          <div class="prF">
+            <label>Month<select id="prMonth" onchange="loadPayroll()"></select></label>
+            <label>Dept<select id="prDept" onchange="loadPayroll()"><option>All</option></select></label>
+            <label>Desig<select id="prDes" onchange="loadPayroll()"><option>All</option></select></label>
+            <label>Sort<select id="prSort" onchange="loadPayroll()"><option>Department</option><option>Employee Name</option><option>Emp ID</option><option>Designation</option><option>Present Days</option><option>Paid Days</option><option>Leaves</option><option>Total Worked Hrs</option><option>Overtime Hrs</option><option>Gross Pay</option></select></label>
+            <label>Order<select id="prOrder" onchange="loadPayroll()"><option>Ascending</option><option>Descending</option></select></label>
+            <label>View<select id="prView" onchange="loadPayroll()"><option>Show All</option><option>Zero Attendance</option><option>Non-Zero Attendance</option><option>ESIC-PF / Permanent</option><option>Missing Punch</option></select></label>
+          </div>
+          <div class="prBtns">
+            <button class="prB" style="background:#c62828" onclick="prView('Zero Attendance')">Zero Attendance</button>
+            <button class="prB" style="background:#2e7d32" onclick="prView('Non-Zero Attendance')">Non-Zero Attendance</button>
+            <button class="prB" style="background:#1565c0" onclick="prExcel('esic')">⬇ ESIC-PF Excel</button>
+            <button class="prB" style="background:#6a1b9a" onclick="prView('Missing Punch')">Missing Punch</button>
+            <button class="prB" style="background:#455a64" onclick="prView('Show All')">Show All</button>
+            <button class="prB" style="background:#00838f" onclick="prExcel('dashboard')">⬇ Dashboard Excel</button>
+            <button class="prB" style="background:#37474f" onclick="prExcel('report')">⬇ Full Report Excel</button>
+            <button class="prB" style="background:#16304f" onclick="prGrid()">📅 Punch In / Out Sheet</button>
+            <button class="prB" style="background:#ef6c00" onclick="prExcel('month')">⬇ Punch In / Out Excel</button>
+          </div>
+          <div class="muted" id="prInfo" style="margin-top:6px"></div>
+        </div>
+        <div class="prK" id="prKpi"></div>
+        <div class="card" style="padding:0;overflow:auto;max-height:70vh"><table class="prT" id="prTable"></table></div>
+        <div class="muted" style="margin:6px 2px">🔵 Blue names = ESIC-PF · Tap a row for the day-wise detail · Gross Pay = Wage Excel if uploaded in the Payroll sheet, otherwise calculated from punches</div>
+        <div class="card hide" id="prEmp"></div>
+        <div class="card hide" id="prGridC" style="padding:10px"></div>
+      </div>
       <div id="m-ad" class="hide">
         <div class="card" style="grid-column:1/-1"><h3>🔗 Personal links: a different link for every person</h3>
           <p class="muted">Every person has their own fixed link. It opens THEIR dashboard on any phone. <b>Open</b> lets you see their dashboard in a new tab. Use <b>New link</b> only if a link was leaked; that switches the old one off.</p>
@@ -487,7 +531,7 @@ function mTab(t) {
   if (t === 'tm') loadTeam();
   if (t === 'mk') { if (B.settings.MobilePunch) warmGps(); loadWorkers(); }
   if (t === 'ad') loadAdmin();
-  if (t === 'sl') { if (!$('slMonth').value) $('slMonth').value = B.today.slice(0, 7); loadSalary(); }
+  if (t === 'sl' && !mTab._noLoad) loadPayroll();
 }
 
 /* ---------- biometric file reader: works with most machine exports (ZKTeco/eSSL .dat/.txt, CSV, Excel) ---------- */
@@ -663,28 +707,87 @@ async function exportExcel() {
 
 /* ---------- salary ---------- */
 const rs = n => '₹' + Number(n || 0).toLocaleString('en-IN');
-async function loadSalary() {
-  const d = await run(call('salaryList', T, $('slMonth').value));
-  const tile = (n, l, c) => `<div class="kpi ${c || ''}"><b>${n}</b><span>${l}</span></div>`;
-  const mon = d.rows.filter(r => r.Type === 'MONTHLY').length, hr = d.rows.length - mon;
-  $('slSum').innerHTML = tile(rs(d.total), 'Total net pay', 'g') + tile(d.rows.length, 'Staff') + tile(mon, 'Monthly') + tile(hr, 'Hourly');
-  $('slRule').innerHTML = `Full day = ${esc(d.settings.FullDayHours)} hrs · Overtime (hourly only) × ${esc(d.settings.OTRate)} · Paid leave: ${esc(d.settings.PaidLeave)} · Late/short cut: ${esc(d.settings.ShortHoursCut)} <span class="muted">(change in Sheet → Settings)</span>`;
-  $('slTable').innerHTML = '<tr><th>Name</th><th>Type</th><th>Rate</th><th>Present</th><th>Absent</th><th>Worked</th><th>OT</th><th>Short</th><th>Earned</th><th>Cut</th><th>OT pay</th><th>Net</th><th></th></tr>' +
-    d.rows.map(r => `<tr><td><b>${esc(r.Name)}</b>${r.MissingPunch ? ' <span class="pill orange">' + r.MissingPunch + ' miss</span>' : ''}${!r.Rate ? ' <span class="pill red">no rate</span>' : ''}</td><td>${r.Type === 'HOURLY' ? 'Hourly' : 'Monthly'}</td><td>${rs(r.Rate)}${r.Type === 'HOURLY' ? '/hr' : ''}</td><td>${r.Present}${r.HalfDays ? ' (½×' + r.HalfDays + ')' : ''}</td><td>${r.Absent}</td><td>${esc(r.Worked)}</td><td>${r.Type === 'HOURLY' ? esc(r.OT) : '—'}</td><td>${r.Type === 'MONTHLY' ? esc(r.Short) : '—'}</td><td>${rs(r.Gross)}</td><td>${r.Cut ? '−' + rs(r.Cut) : '—'}</td><td>${r.OTPay ? '+' + rs(r.OTPay) : '—'}</td><td><b>${rs(r.Net)}</b></td><td><button class="g" style="padding:6px 10px;font-size:13px" onclick="sendSlip('${esc(r.EmpID)}')">WhatsApp slip</button></td></tr>`).join('');
+/* ---------- PAYROLL (same rules as the Payroll Google Sheet) ---------- */
+/* opens Manager → Payroll with a ready filter (and optionally downloads an Excel) */
+async function goPayroll(view, excel, grid) {
+  tab('team'); mTab._noLoad = true; mTab('sl'); mTab._noLoad = false;
+  $('prView').value = view;
+  if (view === 'Missing Punch') { $('prSort').value = 'Department'; }
+  await loadPayroll();
+  if (excel) prExcel(excel);
+  if (grid) prGrid();
 }
-async function sendSlip(id) { const r = await run(call('payslipWa', T, $('slMonth').value, id)); openWA(r.wa); }
-async function writeSalary() { toast(await run(call('buildSalarySheet', T, $('slMonth').value)), 6000); }
+const PRC = { 'On Time': '#c8e6c9', 'Late': '#ffcc80', 'Miss Punch': '#ce93d8', 'Leave': '#ef9a9a', 'Weekly Off': '#e0e0e0' };
+let PR = null;
+function prF() { return { dept: $('prDept').value, desig: $('prDes').value, sort: $('prSort').value, order: $('prOrder').value, view: $('prView').value }; }
+function prView(v) { $('prView').value = v; loadPayroll(); }
+async function loadPayroll() {
+  const d = await run(call('payrollData', T, $('prMonth').value || '', prF()), 'Calculating payroll…');
+  PR = d;
+  const keep = (id, list) => { const v = $(id).value || 'All'; $(id).innerHTML = ['All'].concat(list).map(x => `<option>${esc(x)}</option>`).join(''); $(id).value = list.includes(v) ? v : 'All'; };
+  $('prMonth').innerHTML = d.months.map(m => `<option value="${m.mk}">${m.label}</option>`).join(''); $('prMonth').value = d.mk;
+  keep('prDept', d.depts); keep('prDes', d.desigs);
+  $('prInfo').textContent = d.info + (d.notInMaster.length ? ' · ⚠ Not in Employee Master (using app salary): ' + d.notInMaster.length : '');
+  const k = d.kpi, tile = (t, v, c) => `<div class="prKi" style="--c:${c}"><span>${t}</span><b>${v}</b></div>`;
+  $('prKpi').innerHTML = tile('👥 Employees', k.emp, '#1565c0') + tile('✅ Avg Attendance', k.att, '#2e7d32') + tile('🏖 Total Leaves', k.leaves, '#c62828') +
+    tile('⏰ Late Marks', k.late, '#ef6c00') + tile('⚠ Miss Punch', k.miss, '#6a1b9a') + tile('⏳ Overtime Hrs', k.ot, '#00838f') + tile('💰 Total Gross Pay', rs(k.gross), '#37474f');
+  const n2 = x => x === '' ? '' : (Math.round(x * 100) / 100);
+  let tot = { days: 0, present: 0, paid: 0, leave: 0, miss: 0, hrs: 0, ot: 0, basic: 0, gross: 0 };
+  $('prTable').innerHTML = '<thead><tr>' + ['Month', 'Emp ID', 'Employee Name', 'Department', 'Designation', 'Duty Hrs', 'Total Days', 'Present Days', 'Paid Days', 'Leaves (Absent)', 'Miss Punch', 'Total Worked Hrs', 'Overtime Hrs', 'Basic Payment', 'Gross Pay']
+    .map((h, i) => `<th${i >= 13 ? ' class="g"' : ''}>${h}</th>`).join('') + '</tr></thead><tbody>' +
+    d.rows.map((r, i) => {
+      tot.days += r.days; tot.present += r.present; tot.paid += +r.paidDays || 0; tot.leave += r.leave; tot.miss += r.miss; tot.hrs += r.hrs; tot.ot += r.ot; tot.basic += r.basic; tot.gross += r.final;
+      return `<tr class="${r.present === 0 ? 'zero' : ''}" onclick="prEmp('${esc(r.id)}')"><td>${esc(r.month)}</td><td>${esc(r.id)}</td><td style="text-align:left;color:${r.esic ? '#0d47a1' : '#333'};font-weight:${r.esic ? 700 : 400}">${esc(r.name)}</td><td>${esc(r.dept)}</td><td>${esc(r.des)}</td><td>${r.duty}</td><td>${r.days}</td><td>${r.present}</td>` +
+        `<td style="${r.paidDays !== '' ? 'background:#e8f5e9' : ''}">${r.paidDays}</td><td style="${r.leave > 0 ? 'background:' + PRC.Leave : ''}">${r.leave}</td><td style="${r.miss > 0 ? 'background:' + PRC['Miss Punch'] : ''}">${r.miss}</td>` +
+        `<td style="${r.src === 'Wage Excel' ? 'background:#e1f5fe' : ''}">${n2(r.hrs).toFixed ? n2(r.hrs).toFixed(2) : r.hrs}</td><td style="${r.ot > 0 ? 'background:' + PRC.Late : ''}">${Number(r.ot).toFixed(2)}</td><td>${Number(r.basic).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</td><td style="font-weight:700;${r.grossPay === '' ? 'background:#fff3e0' : ''}">${rs(Math.round(r.final))}</td></tr>`;
+    }).join('') +
+    `</tbody><tfoot><tr><td>TOTAL</td><td></td><td></td><td></td><td></td><td></td><td>${tot.days}</td><td>${tot.present}</td><td>${tot.paid}</td><td>${tot.leave}</td><td>${tot.miss}</td><td>${tot.hrs.toFixed(2)}</td><td>${tot.ot.toFixed(2)}</td><td>${Math.round(tot.basic).toLocaleString('en-IN')}</td><td>${rs(Math.round(tot.gross))}</td></tr></tfoot>`;
+  if (!d.rows.length) $('prTable').innerHTML = '<tr><td style="padding:20px">No data for selected filters</td></tr>';
+  $('prEmp').classList.add('hide');
+}
+async function prEmp(id) {
+  const r = await run(call('payrollEmployee', T, $('prMonth').value, id));
+  const tile = (t, v, c) => `<div class="prKi" style="--c:${c}"><span>${t}</span><b>${v}</b></div>`;
+  $('prEmp').classList.remove('hide');
+  $('prEmp').innerHTML = `<div class="row" style="align-items:center"><h3 style="margin:0">👤 ${esc(r.id)} · ${esc(r.name)}</h3><button class="g" style="flex:0;white-space:nowrap" onclick="prExcel('employee','${esc(r.id)}')">⬇ Employee Excel</button><button class="o" style="flex:0" onclick="$('prEmp').classList.add('hide')">✕</button></div>
+    <div class="muted">${esc(r.dept)} · ${esc(r.des)} · Duty ${r.duty} hrs · ${esc(r.type)}${r.esic ? ' · ESIC-PF ✔' : ''}${r.uan ? ' · UAN ' + esc(r.uan) : ''}${r.esi ? ' · ESI ' + esc(r.esi) : ''} · Hrs source: ${esc(r.src)}</div>
+    <div class="prK" style="margin:10px 0">${tile('✅ Present Days', r.present, '#2e7d32') + tile('📗 Paid Days', r.paidDays === '' ? '-' : r.paidDays, '#558b2f') + tile('🏖 Leaves', r.leave, '#c62828') + tile('⚠ Miss Punch', r.miss, '#6a1b9a') +
+      tile('⏱ Worked Hrs', r.hrs, '#37474f') + tile('⏳ Overtime', r.ot, '#00838f') + tile('💵 Basic', rs(r.basic), '#1565c0') + tile('💰 Pay', rs(Math.round(r.final)), '#ef6c00')}</div>
+    <div style="overflow:auto;max-height:60vh"><table class="prT"><thead><tr>${['Date', 'Day', 'In', 'Out', 'Punches', 'All Punches', 'Worked', 'Duty', 'Extra/Short', 'Late', 'Late By', 'Duty Status', 'Status'].map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>` +
+    r.daysList.map(x => `<tr style="background:${PRC[x.status] || '#fff'}"><td>${x.date.split('-').reverse().join('-')}</td><td>${x.day}</td><td>${x.in}</td><td>${x.out}</td><td>${x.count}</td><td style="font-size:11px">${esc(x.punches)}</td><td>${Number(x.hrs).toFixed(2)}</td><td>${x.duty}</td><td style="color:${x.extra !== '' && x.extra < 0 ? '#c62828' : '#1b5e20'}">${x.extra}</td><td>${x.late}</td><td>${x.lateBy}</td><td>${x.dutyStatus}</td><td>${x.status}</td></tr>`).join('') + '</tbody></table></div>';
+  $('prEmp').scrollIntoView({ behavior: 'smooth' });
+}
+async function prGrid() {
+  const g = await run(call('payrollGrid', T, $('prMonth').value), 'Building Punch In / Out sheet…');
+  const H = g.vals[0], n = H.length;
+  $('prGridC').classList.remove('hide');
+  $('prGridC').innerHTML = `<div class="row" style="align-items:center;margin-bottom:8px"><h3 style="margin:0">📅 Punch In / Out · ${esc(g.label)}</h3><input id="gridQ" placeholder="🔍 Search name / ID" oninput="gridFilter()" style="margin:0;max-width:220px"><button class="g" style="flex:0;white-space:nowrap" onclick="prExcel('month')">⬇ Excel</button><button class="o" style="flex:0" onclick="$('prGridC').classList.add('hide')">✕</button></div>
+    <div class="legend" style="margin-bottom:6px"><span class="lg" style="background:#c8e6c9">On Time</span><span class="lg" style="background:#ffcc80">Late</span><span class="lg" style="background:#ce93d8">Miss Punch</span><span class="lg" style="background:#ef9a9a">Leave (A)</span><span class="lg" style="background:#e0e0e0">Weekly Off (WO)</span></div>
+    <div style="overflow:auto;max-height:75vh"><table class="grid"><thead><tr>${H.map((h, i) => `<th class="${i < 2 ? 'fz' + i : ''}">${esc(h).replace('\n', '<br>')}</th>`).join('')}</tr></thead><tbody>` +
+    g.vals.slice(1).map((r, ri) => `<tr data-q="${esc((r[0] + ' ' + r[1]).toLowerCase())}">` + r.map((c, i) => `<td class="${i < 2 ? 'fz' + i : ''}${i > 0 && i < 4 ? ' l' : ''}" style="background:${g.bgs[ri + 1][i]}">${esc(c).split('\n').join('<br>')}</td>`).join('') + '</tr>').join('') +
+    '</tbody></table></div>';
+  $('prGridC').scrollIntoView({ behavior: 'smooth' });
+}
+function gridFilter() { const q = $('gridQ').value.toLowerCase(); document.querySelectorAll('#prGridC tbody tr').forEach(tr => tr.style.display = !q || tr.dataset.q.includes(q) ? '' : 'none'); }
+function dlB64(name, b64) {
+  const bin = atob(b64), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([u], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' })); a.download = name;
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+}
+async function prExcel(kind, id) {
+  const r = await run(call('payrollExcel', T, kind, $('prMonth').value, prF(), id || ''), 'Making Excel… (10–20 sec)');
+  dlB64(r.name, r.b64); toast('✓ ' + r.name + ' downloaded');
+}
 function stForm() { const h = $('edST').value === 'HOURLY'; $('edHRw').classList.toggle('hide', !h); $('edMSw').classList.toggle('hide', h); }
 async function loadMySalary() {
   try {
-    const o = await call('mySalary', T, $('dMonth').value || B.today.slice(0, 7));
-    if (!o.Rate) { $('mySalC').classList.add('hide'); return; }
+    const o = await call('myPayroll', T, $('dMonth').value || B.today.slice(0, 7));
+    if (!o || (!o.basic && !o.payable)) { $('mySalC').classList.add('hide'); return; }
     $('mySalC').classList.remove('hide');
-    $('mySal').innerHTML = `<div class="kpis"><div class="kpi g"><b>${rs(o.Net)}</b><span>Net pay so far</span></div><div class="kpi"><b>${rs(o.Gross)}</b><span>Earned</span></div><div class="kpi r"><b>${o.Cut ? '−' + rs(o.Cut) : '₹0'}</b><span>Deductions</span></div><div class="kpi b"><b>${o.Type === 'HOURLY' ? '+' + rs(o.OTPay) : esc(o.Short)}</b><span>${o.Type === 'HOURLY' ? 'Overtime pay' : 'Short/late hours'}</span></div></div>
-      <details><summary style="cursor:pointer">View salary slip</summary><pre style="white-space:pre-wrap;font-family:inherit;background:#f6f8fb;padding:10px;border-radius:10px">${esc(o.slip)}</pre></details>`;
+    $('mySal').innerHTML = `<div class="kpis"><div class="kpi g"><b>${rs(o.payable)}</b><span>Salary so far (${esc(o.month)})</span></div><div class="kpi"><b>${o.present}</b><span>Present days</span></div><div class="kpi r"><b>${o.leave}</b><span>Leaves</span></div><div class="kpi b"><b>${o.hrs}</b><span>Worked hrs (OT ${o.ot})</span></div></div>
+      <div class="muted">${esc(o.type)} · Basic ${rs(o.basic)} · Duty ${o.duty} hrs/day · Late ${o.late} · Miss punch ${o.miss} · Weekly off ${o.wo}</div>`;
   } catch (e) { $('mySalC').classList.add('hide'); }
 }
-
 /* ---------- clock ---------- */
 setInterval(() => { const d = new Date(); $('clock').textContent = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }); $('pDate').textContent = d.toDateString(); }, 1000);
 
@@ -767,7 +870,19 @@ function paintDash(d) {
   if (mgr) {
     $('dKpi').innerHTML = tile(k.total, 'Staff') + tile(k.inside, 'Inside now', 'g') + tile(k.present, 'Came today', 'g') + tile(k.notIn, 'Not in yet', 'r') +
       tile(k.leave, 'On leave/WFH', 'b') + tile(k.late, 'Late today', 'y') + tile(d.missing.length, 'Missing punches', 'o') + tile(d.pending, 'Approvals pending', 'y', "tab('team')");
-    $('dActions').innerHTML = `<div class="row"><button onclick="tab('team')">✅ Approvals (${d.pending})</button><button class="o" onclick="tab('team');mTab('tm')">👥 Team today</button><button class="o" onclick="tab('team');mTab('ad')">⬆ Import machine data</button><button class="g" onclick="exportPrompt()">⬇ Export to Excel</button></div>`;
+    const adm = role === 'admin';
+    $('dActions').innerHTML = (adm ? `<div class="prBtns" style="margin:0 0 8px">
+        <button class="prB" style="background:#1f3a5f" onclick="goPayroll('Show All')">📊 Payroll Dashboard</button>
+        <button class="prB" style="background:#1565c0" onclick="goPayroll('ESIC-PF / Permanent')">🔵 ESIC-PF List</button>
+        <button class="prB" style="background:#6a1b9a" onclick="goPayroll('Missing Punch')">⚠ Missing Punch List</button>
+        <button class="prB" style="background:#c62828" onclick="goPayroll('Zero Attendance')">Zero Attendance</button>
+        <button class="prB" style="background:#2e7d32" onclick="goPayroll('Non-Zero Attendance')">Non-Zero Attendance</button>
+        <button class="prB" style="background:#0d47a1" onclick="goPayroll('Show All','esic')">⬇ ESIC-PF Excel</button>
+        <button class="prB" style="background:#00838f" onclick="goPayroll('Show All','dashboard')">⬇ Dashboard Excel</button>
+        <button class="prB" style="background:#16304f" onclick="goPayroll('Show All',null,true)">📅 Punch In / Out Sheet</button>
+        <button class="prB" style="background:#ef6c00" onclick="goPayroll('Show All','month')">⬇ Punch In / Out Excel</button>
+      </div>` : '') +
+      `<div class="row"><button onclick="tab('team')">✅ Approvals (${d.pending})</button><button class="o" onclick="tab('team');mTab('tm')">👥 Team today</button>${adm ? `<button class="o" onclick="tab('team');mTab('ad')">⬆ Import machine data</button><button class="o" onclick="exportPrompt()">⬇ Daily Punch Report</button>` : ''}</div>`;
   } else {
     const r = d.rows[0] || {};
     const tp = B.todayPunches || [], st = tp.length % 2 ? 'Inside' : tp.length ? 'Outside' : 'Not in';
