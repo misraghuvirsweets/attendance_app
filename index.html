@@ -191,7 +191,6 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:7px 4px;b
       <div class="card" id="dActions"></div>
       <div class="kpis" id="dKpi"></div>
       <div class="card wide" id="dLiveC"><h3>🟢 Live today: who is in</h3><div class="live" id="dLive"></div></div>
-      <div class="card hide" id="mySalC"><h3>💰 My salary this month</h3><div id="mySal"></div></div>
       <div class="card" id="dTrendC"><h3>Daily attendance</h3><div class="bars" id="dTrend"></div><div class="muted"><i class="pill green">&nbsp;</i> present &nbsp; <i class="pill red">&nbsp;</i> absent</div></div>
       <div class="card" id="dMissC"><h3>⚠ Missing punches (last 7 days)</h3><div id="dMiss" class="list"></div></div>
       <div class="card wide"><h3 id="dTableT">Monthly summary</h3><div style="overflow-x:auto"><table id="dTable"></table></div></div>
@@ -794,15 +793,6 @@ async function prExcel(kind, id) {
   dlB64(r.name, r.b64); toast('✓ ' + r.name + ' downloaded');
 }
 function stForm() { const h = $('edST').value === 'HOURLY'; $('edHRw').classList.toggle('hide', !h); $('edMSw').classList.toggle('hide', h); }
-async function loadMySalary() {
-  try {
-    const o = await call('myPayroll', T, $('dMonth').value || B.today.slice(0, 7));
-    if (!o || (!o.basic && !o.payable)) { $('mySalC').classList.add('hide'); return; }
-    $('mySalC').classList.remove('hide');
-    $('mySal').innerHTML = `<div class="kpis"><div class="kpi g"><b>${rs(o.payable)}</b><span>Salary so far (${esc(o.month)})</span></div><div class="kpi"><b>${o.present}</b><span>Present days</span></div><div class="kpi r"><b>${o.leave}</b><span>Leaves</span></div><div class="kpi b"><b>${o.hrs}</b><span>Worked hrs (OT ${o.ot})</span></div></div>
-      <div class="muted">${esc(o.type)} · Basic ${rs(o.basic)} · Duty ${o.duty} hrs/day · Late ${o.late} · Miss punch ${o.miss} · Weekly off ${o.wo}</div>`;
-  } catch (e) { $('mySalC').classList.add('hide'); }
-}
 /* ---------- clock ---------- */
 setInterval(() => { const d = new Date(); $('clock').textContent = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }); $('pDate').textContent = d.toDateString(); }, 1000);
 
@@ -908,7 +898,6 @@ function paintDash(d) {
   const past = d.trend.filter(x => x.date <= B.today), max = Math.max(1, ...past.map(x => x.present + x.absent));
   $('dTrend').innerHTML = past.map(x => `<div class="bar" title="${x.date}: ${x.present} present, ${x.absent} absent"><div class="bA" style="height:${x.absent / max * 100}%"></div><div class="bP" style="height:${x.present / max * 100}%"></div><span>${+x.date.slice(8)}</span></div>`).join('');
   $('dTrendC').classList.toggle('hide', !mgr);
-  if (!paintDash._sal || paintDash._sal !== $('dMonth').value) { paintDash._sal = $('dMonth').value; loadMySalary(); }
   $('dLiveC').classList.toggle('hide', !mgr);
   $('dLive').innerHTML = (d.live || []).map(x => `<div class="lv" onclick="calEmp='${esc(x.EmpID)}';tab('cal')"><div><b>${esc(x.Name)}</b> ${x.inside ? '<span class="pill green">Inside</span>' : ''}</div><div><span class="pill ${x.color || 'grey'}">${esc(x.status)}</span></div><div class="muted">${esc(x.times || 'No punches')}</div></div>`).join('') || '<span class="muted">No staff</span>';
   $('dMiss').innerHTML = d.missing.length ? d.missing.map(x => `<div class="it"><b>${esc(x.Name)}</b> · ${esc(x.date)} ${mgr ? '' : `<button class="y" style="padding:6px 10px;font-size:13px" onclick="fixMissing('${esc(x.date)}')">Fix</button>`}</div>`).join('') : '<span class="muted">None 👍</span>';
