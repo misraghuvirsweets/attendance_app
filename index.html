@@ -215,7 +215,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:7px 4px;b
         <div class="row" style="align-items:center"><button class="o" style="flex:0" onclick="calMove(-1)">‹</button><h3 id="calTitle" style="text-align:center;margin:0"></h3><button class="o" style="flex:0" onclick="calMove(1)">›</button></div>
         <div id="calWho" class="muted" style="text-align:center;margin:6px 0"></div>
         <div class="cal" id="cal"></div>
-        <div class="legend" style="margin-top:10px"><span><i class="pill green">&nbsp;</i> Present</span><span><i class="pill orange">&nbsp;</i> Short Duty (5+ hrs)</span><span><i class="pill red">&nbsp;</i> Absent / less than 5 hrs</span><span><i class="pill purple">&nbsp;</i> Missing punch</span><span><i class="pill blue">&nbsp;</i> Leave/WFH</span><span><i class="pill grey">&nbsp;</i> Off</span></div>
+        <div class="legend" style="margin-top:10px"><span><i class="pill green">&nbsp;</i> Present (9+ hrs)</span><span><i class="pill orange">&nbsp;</i> Short Duty (5+ hrs)</span><span><i class="pill red">&nbsp;</i> Absent / less than 5 hrs</span><span><i class="pill purple">&nbsp;</i> Missing punch</span><span><i class="pill blue">&nbsp;</i> Leave/WFH</span><span><i class="pill grey">&nbsp;</i> Off</span></div>
         <div id="calSum" class="muted" style="margin-top:8px"></div>
       </div>
       <div class="card hide" id="dayCard"></div>
@@ -376,7 +376,7 @@ const HI = {
  'Send to manager on WhatsApp':'मैनेजर को WhatsApp पर भेजें','No requests yet':'अभी कोई आवेदन नहीं','Nothing pending 🎉':'कुछ बाकी नहीं 🎉',
  'Approve':'मंज़ूर','Reject':'नामंज़ूर','Pending':'बाकी','Approved':'मंज़ूर','Rejected':'नामंज़ूर',
  '📲 Install app on this phone':'📲 इस फ़ोन पर ऐप इंस्टॉल करें','Log out this phone':'इस फ़ोन से लॉग आउट','None 👍':'कोई नहीं 👍','No punches':'कोई पंच नहीं',
- 'Present (full duty)':'हाज़िर (पूरी ड्यूटी)','Short Duty':'कम ड्यूटी','Short Duty (5+ hrs)':'कम ड्यूटी (5+ घंटे)','Absent / less than 5 hrs':'गैरहाज़िर / 5 घंटे से कम','Leave/WFH':'छुट्टी/घर से',
+ 'Present (full duty)':'हाज़िर (पूरी ड्यूटी)','Short Duty':'कम ड्यूटी','Short Duty (5+ hrs)':'कम ड्यूटी (5+ घंटे)','Present (9+ hrs)':'हाज़िर (9+ घंटे)','Absent / less than 5 hrs':'गैरहाज़िर / 5 घंटे से कम','Leave/WFH':'छुट्टी/घर से',
  'Full days':'पूरे दिन','Half days':'आधे दिन','📅 My calendar':'📅 मेरा कैलेंडर','Login with your mobile number':'मोबाइल नंबर से लॉग इन करें','Manual entry':'मैन्युअल एंट्री',
  'Present':'हाज़िर','Weekly off':'साप्ताहिक छुट्टी','Late':'लेट','Half day':'आधा दिन','Short hours':'कम घंटे','Leave':'छुट्टी','WFH':'घर से काम','Travel':'यात्रा','Gate Pass':'गेट पास','Missed Punch':'छूटा पंच','Half Day Leave':'आधे दिन की छुट्टी'
 };
