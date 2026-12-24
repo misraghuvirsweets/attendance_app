@@ -863,7 +863,7 @@ function renderLive() {
     $('lvInfo').innerHTML = '<b>' + esc(LVE.emp.Name) + '</b> (' + esc(LVE.emp.MachineID || LVE.emp.EmpID) + ') · ' + esc(LVE.emp.Department) + ' · ' + esc(LVE.ym) + ' · Updated ' + LVE.generated + ($('lvAuto').checked ? ' · auto-refresh ON' : '');
     const t = lvRows();
     $('lvTable').innerHTML = '<thead><tr>' + t.head.map(h => `<th>${esc(h)}</th>`).join('') + '</tr></thead><tbody>' +
-      (t.rows.map(r => `<tr style="cursor:default;background:${LVC[r[5]] || (r[5] === 'Weekly Off' ? '#e0e0e0' : '')}">` + r.map(c => `<td>${esc(c)}</td>`).join('') + '</tr>').join('') || '<tr><td colspan="7" style="padding:16px">Nothing to show</td></tr>') + '</tbody>';
+      (t.rows.map(r => `<tr style="cursor:default;background:${LVC[r[5]] || (/^Weekly Off/.test(r[5]) ? '#e0e0e0' : '')}">` + r.map(c => `<td>${esc(c)}</td>`).join('') + '</tr>').join('') || '<tr><td colspan="7" style="padding:16px">Nothing to show</td></tr>') + '</tbody>';
     return;
   }
   const k = LV.kpi;
@@ -990,7 +990,7 @@ async function loadMeLive() {
     const td = r.today;
     $('meLiveInfo').innerHTML = (td ? 'Today: <b>' + esc(td.AttendanceStatus) + '</b>' + (td.Punches ? ' · ' + esc(td.Punches) + ' · ' + td.TotalHours + ' h' : '') : '') + ' · Updated ' + r.generated + ' (refreshes every 30 s)';
     $('meLiveT').innerHTML = '<thead><tr><th>Date</th><th>Day</th><th>First In</th><th>Last Out</th><th>Hours</th><th>Status</th><th>Punches</th></tr></thead><tbody>' +
-      r.days.map(d => `<tr style="cursor:default;background:${LVC[d.AttendanceStatus] || (d.AttendanceStatus === 'Weekly Off' ? '#e0e0e0' : '')}"><td>${d.Date.split('-').reverse().join('-')}</td><td>${d.Day}</td><td>${esc(d.FirstIn || '-')}</td><td>${esc(d.LastOut || '-')}</td><td>${d.TotalHours || 0}</td><td>${esc(d.AttendanceStatus)}</td><td style="font-size:11px">${esc(d.Punches)}</td></tr>`).join('') + '</tbody>';
+      r.days.map(d => `<tr style="cursor:default;background:${LVC[d.AttendanceStatus] || (/^Weekly Off/.test(d.AttendanceStatus) ? '#e0e0e0' : '')}"><td>${d.Date.split('-').reverse().join('-')}</td><td>${d.Day}</td><td>${esc(d.FirstIn || '-')}</td><td>${esc(d.LastOut || '-')}</td><td>${d.TotalHours || 0}</td><td>${esc(d.AttendanceStatus)}</td><td style="font-size:11px">${esc(d.Punches)}</td></tr>`).join('') + '</tbody>';
   } catch (e) {}
 }
 setInterval(() => { if (B && !['manager', 'admin'].includes(B.me.Role) && !document.hidden) loadMeLive(); }, 30000);
