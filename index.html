@@ -56,7 +56,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:7px 4px;b
 .kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:12px}
 .kpi{background:#fff;border-radius:14px;padding:14px;box-shadow:0 1px 3px rgba(0,0,0,.07);border-top:4px solid #cfd6df}
 .kpi b{display:block;font-size:26px}.kpi span{font-size:12px;color:#6b7684}
-.kpi.g{border-color:var(--g)}.kpi.p{border-color:#8e24aa}.kpi.r{border-color:var(--r)}.kpi.y{border-color:var(--y)}.kpi.b{border-color:var(--bl)}.kpi.o{border-color:var(--o)}
+.kpi.g{border-color:var(--g)}.kpi.o{border-color:#f57c00}.kpi.p{border-color:#8e24aa}.kpi.r{border-color:var(--r)}.kpi.y{border-color:var(--y)}.kpi.b{border-color:var(--bl)}.kpi.o{border-color:var(--o)}
 .bars{display:flex;align-items:flex-end;gap:3px;height:140px;margin:8px 0}
 .bar{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;position:relative;min-width:6px}
 .bar .bP{background:var(--g);border-radius:3px 3px 0 0}.bar .bA{background:var(--r);opacity:.8}
@@ -123,7 +123,8 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:7px 4px;b
   .live{grid-template-columns:repeat(3,1fr)}
   .kpis{grid-template-columns:repeat(8,1fr)}
   .prK{grid-template-columns:repeat(7,1fr)}
-  #prEmp .prK{grid-template-columns:repeat(8,1fr)}
+  #prEmp .prK{grid-template-columns:repeat(6,1fr)}
+  .prK{grid-template-columns:repeat(5,1fr)}
   .kpi b{font-size:30px}
   #m-ap .card #apList{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}
   .toast{bottom:30px}
@@ -190,6 +191,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:7px 4px;b
       <div class="card dash-head"><div class="row" style="align-items:center"><h3 id="dTitle" style="margin:0"></h3><input type="month" id="dMonth" style="max-width:170px;margin:0" onchange="loadDash()"><button class="o" style="flex:0;padding:9px 12px" onclick="try{localStorage.removeItem('att_dash')}catch(e){};loadDash()">↻</button></div><div class="muted" id="dUpd" style="margin-top:4px"></div></div>
       <div class="card" id="dActions"></div>
       <div class="kpis" id="dKpi"></div>
+      <div class="card wide hide" id="meLiveC"><h3>🟢 My attendance (live)</h3><div class="muted" id="meLiveInfo"></div><div style="overflow:auto;max-height:55vh;margin-top:8px"><table class="prT" id="meLiveT"></table></div></div>
       <div class="card wide" id="dLiveC"><h3>🟢 Live today: who is in</h3><div class="live" id="dLive"></div></div>
       <div class="card" id="dTrendC"><h3>Daily attendance</h3><div class="bars" id="dTrend"></div><div class="muted"><i class="pill green">&nbsp;</i> present &nbsp; <i class="pill red">&nbsp;</i> absent</div></div>
       <div class="card" id="dMissC"><h3>⚠ Missing punches (last 7 days)</h3><div id="dMiss" class="list"></div></div>
@@ -241,6 +243,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:7px 4px;b
         <button id="mb-ap" onclick="mTab('ap')">Approvals</button>
         <button id="mb-tm" class="o" onclick="mTab('tm')">Team</button>
         <button id="mb-mk" class="o" onclick="mTab('mk')">Manual entry</button>
+        <button id="mb-lv" class="o" onclick="mTab('lv')">🟢 Live</button>
         <button id="mb-sl" class="o" onclick="mTab('sl')">Payroll</button>
         <button id="mb-ad" class="o" onclick="mTab('ad')">Admin</button>
       </div>
@@ -250,6 +253,35 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:7px 4px;b
         <p class="muted">If someone could not punch on the machine, search the name and tap IN or OUT. It is saved at the current time and shows who entered it. For a past time, use a Missed Punch request.</p>
         <input id="wkSearch" placeholder="🔍 Search name / नाम खोजें" oninput="renderWorkers()">
         <div id="wkList" class="list"></div></div></div>
+      <div id="m-lv" class="hide">
+        <div class="card">
+          <div class="row" style="align-items:center;flex-wrap:wrap;gap:8px">
+            <h3 style="margin:0;flex:0 0 auto">🟢 Live Biometric Attendance</h3>
+            <select id="lvEmp" onchange="loadLive()" style="margin:0;max-width:240px"><option value="">👥 All employees</option></select>
+            <input type="date" id="lvDate" onchange="loadLive()" style="margin:0;max-width:170px">
+            <input id="lvQ" placeholder="🔍 Search name / ID" oninput="renderLive()" style="margin:0;max-width:220px">
+            <label style="display:flex;align-items:center;gap:6px;font-size:14px;flex:0 0 auto"><input type="checkbox" id="lvAuto" style="width:auto;margin:0" onchange="lvAuto()"> Auto-refresh every 15 s</label>
+            <button style="flex:0" onclick="loadLive()">↻</button>
+          </div>
+          <div class="muted" id="lvInfo" style="margin-top:6px"></div>
+          <div class="kpis" id="lvKpi" style="margin-top:10px"></div>
+          <div class="tabs" id="lvTabs" style="margin-top:6px">
+            <button id="lvt-daily" onclick="lvTab('daily')">Today's Daily Attendance</button>
+            <button id="lvt-logs" class="o" onclick="lvTab('logs')">Raw Logs</button>
+            <button id="lvt-audit" class="o" onclick="lvTab('audit')">Audit Log</button>
+            <button id="lvt-emp" class="o" onclick="lvTab('emp')">Employee Master</button>
+            <button class="g" style="margin-left:auto" onclick="lvCsv()">⬇ CSV</button>
+          </div>
+          <div style="overflow:auto;max-height:65vh"><table class="prT" id="lvTable"></table></div>
+        </div>
+        <div class="card"><h3>✍ Manual punch / override (saved with your note for audit)</h3>
+          <div class="row"><div><label>Employee</label><input id="mpEmp" list="mpList" placeholder="Name or ID"><datalist id="mpList"></datalist></div><div><label>Date</label><input type="date" id="mpDate"></div></div>
+          <div class="row"><div><label>Time</label><input type="time" id="mpTime"></div><div><label>Type</label><select id="mpType"><option value="AUTO">AUTO (in order)</option><option>IN</option><option>OUT</option></select></div></div>
+          <label>Reason / note (required)</label><input id="mpNote" placeholder="e.g. machine was off, verified by manager">
+          <button class="full g" onclick="manualPunch()">Add punch</button>
+          <p class="muted">To delete a wrong punch: open <b>Raw Logs</b> and tap 🗑 on that row.</p>
+        </div>
+      </div>
       <div id="m-sl" class="hide">
         <div class="card prHead">
           <h3 style="margin:0 0 8px">📊 Attendance &amp; Payroll Dashboard</h3>
@@ -257,7 +289,8 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:7px 4px;b
             <label>Month<select id="prMonth" onchange="loadPayroll()"></select></label>
             <label>Dept<select id="prDept" onchange="loadPayroll()"><option>All</option></select></label>
             <label>Desig<select id="prDes" onchange="loadPayroll()"><option>All</option></select></label>
-            <label>Sort<select id="prSort" onchange="loadPayroll()"><option>Department</option><option>Employee Name</option><option>Emp ID</option><option>Designation</option><option>Present Days</option><option>Paid Days</option><option>Leaves</option><option>Total Worked Hrs</option><option>Overtime Hrs</option><option>Gross Pay</option></select></label>
+            <label>Category<select id="prCat" onchange="loadPayroll()"><option>All</option><option>Monthly Paid</option><option>Hourly Paid</option><option>Monthly Paid With Weekly Off</option></select></label>
+            <label>Sort<select id="prSort" onchange="loadPayroll()"><option>Department</option><option>Employee Name</option><option>Emp ID</option><option>Designation</option><option>Present Days</option><option>Paid Days</option><option>Leaves</option><option>Total Worked Hrs</option><option>Overtime Hrs</option><option>Gross Pay</option><option>Net Pay</option><option>Category</option></select></label>
             <label>Order<select id="prOrder" onchange="loadPayroll()"><option>Ascending</option><option>Descending</option></select></label>
             <label>View<select id="prView" onchange="loadPayroll()"><option>Show All</option><option>Zero Attendance</option><option>Non-Zero Attendance</option><option>ESIC-PF / Permanent</option><option>Missing Punch</option></select></label>
           </div>
@@ -269,6 +302,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:7px 4px;b
             <button class="prB" style="background:#455a64" onclick="prView('Show All')">Show All</button>
             <button class="prB" style="background:#00838f" onclick="prExcel('dashboard')">⬇ Dashboard Excel</button>
             <button class="prB" style="background:#37474f" onclick="prExcel('report')">⬇ Full Report Excel</button>
+            <button class="prB" style="background:#2e7d32" onclick="prExcel('salary')">⬇ Salary Sheet (PF / ESIC / Net)</button>
             <button class="prB" style="background:#16304f" onclick="prGrid()">📅 Punch In / Out Sheet</button>
             <button class="prB" style="background:#ef6c00" onclick="prExcel('month')">⬇ Punch In / Out Excel</button>
           </div>
@@ -281,11 +315,6 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:7px 4px;b
         <div class="card hide" id="prGridC" style="padding:10px"></div>
       </div>
       <div id="m-ad" class="hide">
-        <div class="card" style="grid-column:1/-1"><h3>🔗 Personal links: a different link for every person</h3>
-          <p class="muted">Every person has their own fixed link. It opens THEIR dashboard on any phone. <b>Open</b> lets you see their dashboard in a new tab. Use <b>New link</b> only if a link was leaked; that switches the old one off.</p>
-          <div id="lkInfo" class="muted" style="background:#eef4ff;border-radius:10px;padding:10px;margin-bottom:8px"></div>
-          <div id="lkList" class="list"></div>
-        </div>
         <div class="card"><h3>⬆ Import biometric machine data</h3>
           <p class="muted">Choose the attendance file: the Attendo <b>Daily Punch Report</b> (.xlsx), or the fingerprint machine's log as <b>Excel / CSV / TXT / DAT</b>. Old punches are skipped automatically, so you can upload the same file again.</p>
           <input type="file" id="bioFile" accept=".xls,.xlsx,.csv,.txt,.dat,.log">
@@ -316,7 +345,10 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:7px 4px;b
           <div class="row"><div><label>Weekly off (Sun or Sat,Sun)</label><input id="edOff" value="Sun"></div><div><label>Active</label><select id="edAct"><option value="1">Yes</option><option value="0">No</option></select></div></div>
           <div class="row"><div><label>Machine ID (user no. in fingerprint machine)</label><input id="edMID" inputmode="numeric" placeholder="e.g. 12"></div><div><label>Department</label><input id="edDep" list="depList" placeholder="Counter"><datalist id="depList"></datalist></div></div>
           <div class="row"><div><label>Designation</label><input id="edDes" list="desList" placeholder="Counter"><datalist id="desList"></datalist></div><div></div></div>
-          <div class="row"><div><label>Salary type</label><select id="edST" onchange="stForm()"><option value="MONTHLY">Monthly fixed</option><option value="HOURLY">Hourly</option></select></div><div id="edMSw"><label>Monthly salary ₹</label><input id="edMS" inputmode="decimal" placeholder="15000"></div><div id="edHRw" class="hide"><label>Hourly rate ₹</label><input id="edHR" inputmode="decimal" placeholder="80"></div></div>
+          <div class="row"><div><label>Pay category</label><select id="edPC" onchange="pcForm()"><option value="">(from Payroll sheet)</option><option>Monthly Paid</option><option>Hourly Paid</option><option>Monthly Paid With Weekly Off</option></select></div><div><label>ESIC-PF</label><select id="edEP"><option value="">(from Payroll sheet)</option><option>Yes</option><option>No</option></select></div></div>
+          <div class="row"><div><label>PF UAN No.</label><input id="edUAN" inputmode="numeric"></div><div><label>ESI No.</label><input id="edESI" inputmode="numeric"></div></div>
+          <div class="row hide"><div><label>Salary type</label><select id="edST" onchange="stForm()"><option value="MONTHLY">Monthly fixed</option><option value="HOURLY">Hourly</option></select></div></div>
+          <div class="row"><div id="edMSw"><label>Monthly salary ₹</label><input id="edMS" inputmode="decimal" placeholder="15000"></div><div id="edHRw" class="hide"><label>Hourly rate ₹</label><input id="edHR" inputmode="decimal" placeholder="80"></div><div></div></div>
           <div id="pinWrap" class="hide"><input id="edPin" value="1234"></div>
           <p class="muted">Staff log in with this WhatsApp/mobile number and make their own password the first time.</p>
           <div class="row"><button class="g" onclick="edSave()">Save</button><button class="o" onclick="edReset()">Reset password</button></div>
@@ -352,8 +384,6 @@ const SETUP_CODE = (new URLSearchParams(location.search).get('code') || (/^[A-Za
 const USE_FETCH = !(window.google && google.script && google.script.run) && /^https:\/\/script\.google\.com\//.test(API_URL);
 let T = null, B = null, calYM = null, calEmp = null, WK = [], EMPS = [];
 try { T = localStorage.getItem('att_token'); } catch (e) {}
-const LINK_K = (new URLSearchParams(location.search).get('k') || (/^[A-Za-z0-9-]*$/.test(TPL_K) ? TPL_K : '')).replace(/[^A-Za-z0-9-]/g, '');
-if (LINK_K) { T = LINK_K; try { localStorage.setItem('att_token', T); localStorage.removeItem('att_dash'); localStorage.removeItem('att_boot'); } catch (e) {} }   // a link always opens THAT person
 const PAGE_URL = location.origin + location.pathname;
 function cleanUrl() { try { if (location.search) history.replaceState(null, '', location.pathname); } catch (e) {} }
 
@@ -488,6 +518,7 @@ function paintShell(refreshOnly) {
   $('pendBadge').textContent = B.pending ? ' (' + B.pending + ')' : '';
   ['ap','tm','ad'].forEach(x => $('mb-' + x).classList.toggle('hide', !mgr));
   $('mb-sl').classList.toggle('hide', B.me.Role !== 'admin');
+  $('mb-lv').classList.toggle('hide', !mgr);
   document.querySelector('nav a[data-t="punch"]').classList.toggle('hide', !B.settings.MobilePunch);
   $('empCard').classList.toggle('hide', B.me.Role !== 'admin');
 
@@ -529,11 +560,13 @@ function tab(t) {
   if (t === 'team') mTab(['manager','admin'].includes(B.me.Role) ? 'ap' : 'mk');
 }
 function mTab(t) {
-  ['ap','tm','mk','sl','ad'].forEach(x => { $('m-' + x).classList.toggle('hide', x !== t); $('mb-' + x).classList.toggle('o', x !== t); });
+  if (t !== 'lv') lvStop();
+  ['ap','tm','mk','lv','sl','ad'].forEach(x => { $('m-' + x).classList.toggle('hide', x !== t); $('mb-' + x).classList.toggle('o', x !== t); });
   if (t === 'ap') loadApprovals();
   if (t === 'tm') loadTeam();
   if (t === 'mk') { if (B.settings.MobilePunch) warmGps(); loadWorkers(); }
   if (t === 'ad') loadAdmin();
+  if (t === 'lv') { if (!$('lvDate').value) { $('lvDate').value = B.today; $('mpDate').value = B.today; $('lvAuto').checked = true; } loadLive(); lvAuto(); }
   if (t === 'sl' && !mTab._noLoad) loadPayroll();
 }
 
@@ -733,7 +766,7 @@ async function goPayroll(view, excel, grid) {
 }
 const PRC = { 'On Time': '#c8e6c9', 'Late': '#ffcc80', 'Miss Punch': '#ce93d8', 'Leave': '#ef9a9a', 'Weekly Off': '#e0e0e0' };
 let PR = null;
-function prF() { return { dept: $('prDept').value, desig: $('prDes').value, sort: $('prSort').value, order: $('prOrder').value, view: $('prView').value }; }
+function prF() { return { dept: $('prDept').value, desig: $('prDes').value, cat: $('prCat').value, sort: $('prSort').value, order: $('prOrder').value, view: $('prView').value }; }
 function prView(v) { $('prView').value = v; loadPayroll(); }
 async function loadPayroll() {
   const d = await run(call('payrollData', T, $('prMonth').value || '', prF()), 'Calculating payroll…');
@@ -744,18 +777,19 @@ async function loadPayroll() {
   $('prInfo').textContent = d.info + (d.notInMaster.length ? ' · ⚠ Not in Employee Master (using app salary): ' + d.notInMaster.length : '');
   const k = d.kpi, tile = (t, v, c) => `<div class="prKi" style="--c:${c}"><span>${t}</span><b>${v}</b></div>`;
   $('prKpi').innerHTML = tile('👥 Employees', k.emp, '#1565c0') + tile('✅ Avg Attendance', k.att, '#2e7d32') + tile('🏖 Total Leaves', k.leaves, '#c62828') +
-    tile('⏰ Late Marks', k.late, '#ef6c00') + tile('⚠ Miss Punch', k.miss, '#6a1b9a') + tile('⏳ Overtime Hrs', k.ot, '#00838f') + tile('💰 Total Gross Pay', rs(k.gross), '#37474f');
+    tile('⏰ Late Marks', k.late, '#ef6c00') + tile('⚠ Miss Punch', k.miss, '#6a1b9a') + tile('⏳ Overtime Hrs', k.ot, '#00838f') + tile('💰 Total Gross Pay', rs(k.gross), '#37474f') +
+    tile('🏦 PF (Emp / Er)', rs(k.pf) + ' / ' + rs(k.pfEr), '#283593') + tile('🏥 ESIC (Emp / Er)', rs(k.esic) + ' / ' + rs(k.esicEr), '#00695c') + tile('✅ Total Net Pay', rs(k.net), '#1b5e20');
   const n2 = x => x === '' ? '' : (Math.round(x * 100) / 100);
   let tot = { days: 0, present: 0, paid: 0, leave: 0, miss: 0, hrs: 0, ot: 0, basic: 0, gross: 0 };
-  $('prTable').innerHTML = '<thead><tr>' + ['Month', 'Emp ID', 'Employee Name', 'Department', 'Designation', 'Duty Hrs', 'Total Days', 'Present Days', 'Paid Days', 'Leaves (Absent)', 'Miss Punch', 'Total Worked Hrs', 'Overtime Hrs', 'Basic Payment', 'Gross Pay']
-    .map((h, i) => `<th${i >= 13 ? ' class="g"' : ''}>${h}</th>`).join('') + '</tr></thead><tbody>' +
+  $('prTable').innerHTML = '<thead><tr>' + ['Month', 'Emp ID', 'Employee Name', 'Department', 'Designation', 'Category', 'Duty Hrs', 'Total Days', 'Present Days', 'Paid Days', 'Leaves (Absent)', 'Miss Punch', 'Total Worked Hrs', 'Overtime Hrs', 'Basic Payment', 'Gross Pay', 'PF', 'ESIC', 'Net Pay']
+    .map((h, i) => `<th${i >= 14 ? ' class="g"' : ''}>${h}</th>`).join('') + '</tr></thead><tbody>' +
     d.rows.map((r, i) => {
-      tot.days += r.days; tot.present += r.present; tot.paid += +r.paidDays || 0; tot.leave += r.leave; tot.miss += r.miss; tot.hrs += r.hrs; tot.ot += r.ot; tot.basic += r.basic; tot.gross += r.final;
-      return `<tr class="${r.present === 0 ? 'zero' : ''}" onclick="prEmp('${esc(r.id)}')"><td>${esc(r.month)}</td><td>${esc(r.id)}</td><td style="text-align:left;color:${r.esic ? '#0d47a1' : '#333'};font-weight:${r.esic ? 700 : 400}">${esc(r.name)}</td><td>${esc(r.dept)}</td><td>${esc(r.des)}</td><td>${r.duty}</td><td>${r.days}</td><td>${r.present}</td>` +
+      tot.days += r.days; tot.present += r.present; tot.paid += +r.paidDays || 0; tot.leave += r.leave; tot.miss += r.miss; tot.hrs += r.hrs; tot.ot += r.ot; tot.basic += r.basic; tot.gross += r.final; tot.pf = (tot.pf || 0) + r.pfEmp; tot.esic = (tot.esic || 0) + r.esicEmp; tot.net = (tot.net || 0) + r.net;
+      return `<tr class="${r.present === 0 ? 'zero' : ''}" onclick="prEmp('${esc(r.id)}')"><td>${esc(r.month)}</td><td>${esc(r.id)}</td><td style="text-align:left;color:${r.esic ? '#0d47a1' : '#333'};font-weight:${r.esic ? 700 : 400}">${esc(r.name)}</td><td>${esc(r.dept)}</td><td>${esc(r.des)}</td><td style="font-size:11px">${esc(String(r.cat).replace('Monthly Paid With Weekly Off', 'Monthly + WO'))}</td><td>${r.duty}</td><td>${r.days}</td><td>${r.present}</td>` +
         `<td style="${r.paidDays !== '' ? 'background:#e8f5e9' : ''}">${r.paidDays}</td><td style="${r.leave > 0 ? 'background:' + PRC.Leave : ''}">${r.leave}</td><td style="${r.miss > 0 ? 'background:' + PRC['Miss Punch'] : ''}">${r.miss}</td>` +
-        `<td style="${r.src === 'Wage Excel' ? 'background:#e1f5fe' : ''}">${n2(r.hrs).toFixed ? n2(r.hrs).toFixed(2) : r.hrs}</td><td style="${r.ot > 0 ? 'background:' + PRC.Late : ''}">${Number(r.ot).toFixed(2)}</td><td>${Number(r.basic).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</td><td style="font-weight:700;${r.grossPay === '' ? 'background:#fff3e0' : ''}">${rs(Math.round(r.final))}</td></tr>`;
+        `<td style="${r.src === 'Wage Excel' ? 'background:#e1f5fe' : ''}">${n2(r.hrs).toFixed ? n2(r.hrs).toFixed(2) : r.hrs}</td><td style="${r.ot > 0 ? 'background:' + PRC.Late : ''}">${Number(r.ot).toFixed(2)}</td><td>${Number(r.basic).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</td><td style="font-weight:700;${r.grossPay === '' ? 'background:#fff3e0' : ''}">${rs(Math.round(r.final))}</td><td>${r.pfEmp ? rs(r.pfEmp) : '-'}</td><td>${r.esicEmp ? rs(r.esicEmp) : '-'}</td><td style="font-weight:700;color:#1b5e20">${rs(r.net)}</td></tr>`;
     }).join('') +
-    `</tbody><tfoot><tr><td>TOTAL</td><td></td><td></td><td></td><td></td><td></td><td>${tot.days}</td><td>${tot.present}</td><td>${tot.paid}</td><td>${tot.leave}</td><td>${tot.miss}</td><td>${tot.hrs.toFixed(2)}</td><td>${tot.ot.toFixed(2)}</td><td>${Math.round(tot.basic).toLocaleString('en-IN')}</td><td>${rs(Math.round(tot.gross))}</td></tr></tfoot>`;
+    `</tbody><tfoot><tr><td>TOTAL</td><td></td><td></td><td></td><td></td><td></td><td></td><td>${tot.days}</td><td>${tot.present}</td><td>${tot.paid}</td><td>${tot.leave}</td><td>${tot.miss}</td><td>${tot.hrs.toFixed(2)}</td><td>${tot.ot.toFixed(2)}</td><td>${Math.round(tot.basic).toLocaleString('en-IN')}</td><td>${rs(Math.round(tot.gross))}</td><td>${rs(tot.pf || 0)}</td><td>${rs(tot.esic || 0)}</td><td>${rs(tot.net || 0)}</td></tr></tfoot>`;
   if (!d.rows.length) $('prTable').innerHTML = '<tr><td style="padding:20px">No data for selected filters</td></tr>';
   $('prEmp').classList.add('hide');
 }
@@ -764,9 +798,9 @@ async function prEmp(id) {
   const tile = (t, v, c) => `<div class="prKi" style="--c:${c}"><span>${t}</span><b>${v}</b></div>`;
   $('prEmp').classList.remove('hide');
   $('prEmp').innerHTML = `<div class="row" style="align-items:center"><h3 style="margin:0">👤 ${esc(r.id)} · ${esc(r.name)}</h3><button class="g" style="flex:0;white-space:nowrap" onclick="prExcel('employee','${esc(r.id)}')">⬇ Employee Excel</button><button class="o" style="flex:0" onclick="$('prEmp').classList.add('hide')">✕</button></div>
-    <div class="muted">${esc(r.dept)} · ${esc(r.des)} · Duty ${r.duty} hrs · ${esc(r.type)}${r.esic ? ' · ESIC-PF ✔' : ''}${r.uan ? ' · UAN ' + esc(r.uan) : ''}${r.esi ? ' · ESI ' + esc(r.esi) : ''} · Hrs source: ${esc(r.src)}</div>
+    <div class="muted">${esc(r.dept)} · ${esc(r.des)} · Duty ${r.duty} hrs · <b>${esc(r.cat)}</b> (rate ${rs(r.rate)})${r.esic ? ' · ESIC-PF ✔' : ''}${r.uan ? ' · UAN ' + esc(r.uan) : ''}${r.esi ? ' · ESI ' + esc(r.esi) : ''} · Hrs source: ${esc(r.src)}</div>
     <div class="prK" style="margin:10px 0">${tile('✅ Present Days', r.present, '#2e7d32') + tile('📗 Paid Days', r.paidDays === '' ? '-' : r.paidDays, '#558b2f') + tile('🏖 Leaves', r.leave, '#c62828') + tile('⚠ Miss Punch', r.miss, '#6a1b9a') +
-      tile('⏱ Worked Hrs', r.hrs, '#37474f') + tile('⏳ Overtime', r.ot, '#00838f') + tile('💵 Basic', rs(r.basic), '#1565c0') + tile('💰 Pay', rs(Math.round(r.final)), '#ef6c00')}</div>
+      tile('⏱ Worked Hrs', r.hrs, '#37474f') + tile('⏳ Overtime', r.ot, '#00838f') + tile('💵 Basic', rs(r.basic), '#1565c0') + tile('💰 Gross', rs(Math.round(r.final)), '#ef6c00') + tile('🏦 PF', rs(r.pfEmp), '#283593') + tile('🏥 ESIC', rs(r.esicEmp), '#00695c') + tile('✅ Net Pay', rs(r.net), '#1b5e20')}</div>
     <div style="overflow:auto;max-height:60vh"><table class="prT"><thead><tr>${['Date', 'Day', 'In', 'Out', 'Punches', 'All Punches', 'Worked', 'Duty', 'Extra/Short', 'Late', 'Late By', 'Duty Status', 'Status'].map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>` +
     r.daysList.map(x => `<tr style="background:${PRC[x.status] || '#fff'}"><td>${x.date.split('-').reverse().join('-')}</td><td>${x.day}</td><td>${x.in}</td><td>${x.out}</td><td>${x.count}</td><td style="font-size:11px">${esc(x.punches)}</td><td>${Number(x.hrs).toFixed(2)}</td><td>${x.duty}</td><td style="color:${x.extra !== '' && x.extra < 0 ? '#c62828' : '#1b5e20'}">${x.extra}</td><td>${x.late}</td><td>${x.lateBy}</td><td>${x.dutyStatus}</td><td>${x.status}</td></tr>`).join('') + '</tbody></table></div>';
   $('prEmp').scrollIntoView({ behavior: 'smooth' });
@@ -783,6 +817,83 @@ async function prGrid() {
   $('prGridC').scrollIntoView({ behavior: 'smooth' });
 }
 function gridFilter() { const q = $('gridQ').value.toLowerCase(); document.querySelectorAll('#prGridC tbody tr').forEach(tr => tr.style.display = !q || tr.dataset.q.includes(q) ? '' : 'none'); }
+/* ---------- LIVE biometric dashboard ---------- */
+let LV = null, LVTAB = 'daily', LVTIMER = null;
+const LVC = { 'Present': '#c8e6c9', 'Late': '#ffcc80', 'Half Day': '#ffe0b2', 'Incomplete': '#ce93d8', 'Absent': '#ef9a9a', 'Not in yet': '#eceff1' };
+let LVE = null;   // one employee's month (employee-wise view)
+async function loadLive(silent) {
+  try {
+    const emp = $('lvEmp').value;
+    if (emp) {
+      const p = call('liveEmployee', T, emp, ($('lvDate').value || B.today).slice(0, 7));
+      LVE = silent ? await p : await run(p, 'Loading…');
+      if (!LV) LV = await call('liveData', T, $('lvDate').value);
+    } else {
+      LVE = null;
+      const p = call('liveData', T, $('lvDate').value);
+      LV = silent ? await p : await run(p, 'Loading…');
+    }
+    renderLive();
+  } catch (e) { if (silent) $('lvInfo').textContent = '⚠ ' + e.message; }
+}
+function lvTab(t) { LVTAB = t; ['daily','logs','audit','emp'].forEach(x => $('lvt-' + x).classList.toggle('o', x !== t)); renderLive(); }
+function lvAuto() { lvStop(); if ($('lvAuto').checked) LVTIMER = setInterval(() => { if (!document.hidden) loadLive(true); }, 15000); }
+function lvStop() { if (LVTIMER) { clearInterval(LVTIMER); LVTIMER = null; } const c = $('lvAuto'); if (c && c.checked && LVTIMER === null && !$('m-lv').classList.contains('hide')) {} }
+function lvRows() {
+  if (LVE) return { head: ['Date', 'Day', 'FirstIn', 'LastOut', 'TotalHours', 'AttendanceStatus', 'Punches'],
+    rows: LVE.days.filter(d => !($('lvQ').value) || JSON.stringify(d).toLowerCase().includes($('lvQ').value.toLowerCase())).map(d => [d.Date, d.Day, d.FirstIn, d.LastOut, d.TotalHours, d.AttendanceStatus, d.Punches]) };
+  if (!LV) return { head: [], rows: [] };
+  const q = ($('lvQ').value || '').toLowerCase(), m = o => !q || JSON.stringify(o).toLowerCase().includes(q);
+  if (LVTAB === 'daily') return { head: ['Date', 'EmpID', 'Machine ID', 'Name', 'Department', 'FirstIn', 'LastOut', 'TotalHours', 'AttendanceStatus', 'Punches'],
+    rows: LV.daily.filter(m).map(d => [d.Date, d.EmpID, d.MachineID, d.Name, d.Department, d.FirstIn, d.LastOut, d.TotalHours, d.AttendanceStatus, d.Punches]) };
+  if (LVTAB === 'logs') return { head: ['Time', 'EmpID', 'Name', 'Source', 'Device / By', 'Note', ''], rows: LV.logs.filter(m).map(l => [l.Time, l.EmpID, l.Name, l.Source, l.By, l.Note, '🗑']) };
+  if (LVTAB === 'audit') return { head: ['Timestamp', 'EmpID', 'Name', 'PunchType', 'DeviceID', 'Source', 'Status', 'Note'], rows: LV.audit.filter(m).map(a => [a.Timestamp, a.EmpID, a.Name, a.PunchType, a.DeviceID, a.Source, a.Status, a.Note]) };
+  return { head: ['EmpID', 'Machine ID', 'Name', 'Department', 'Designation', 'ShiftStart', 'Status', 'Pay Category', 'ESIC-PF', 'Mobile'],
+    rows: LV.employees.filter(m).map(e => [e.EmpID, e.MachineID, e.Name, e.Department, e.Designation, e.ShiftStart, e.Status, e.PayCategory, e.ESIC_PF, e.Phone]) };
+}
+function renderLive() {
+  if (!LV && !LVE) return;
+  const tile = (n, l, c) => `<div class="kpi ${c || ''}"><b>${n}</b><span>${l}</span></div>`;
+  if (LV) { const cur = $('lvEmp').value; $('lvEmp').innerHTML = '<option value="">👥 All employees</option>' + LV.employees.filter(e => e.Status === 'Active').map(e => `<option value="${esc(e.EmpID)}">${esc(e.Name)} (${esc(e.MachineID || e.EmpID)})</option>`).join(''); $('lvEmp').value = cur; }
+  $('lvTabs').classList.toggle('hide', !!LVE);
+  if (LVE) {
+    const k = LVE.kpi, td = LVE.today;
+    $('lvKpi').innerHTML = tile(td ? esc(td.AttendanceStatus) : '—', 'Today' + (td && td.FirstIn ? ' · in ' + td.FirstIn : ''), td && /Present|Late/.test(td.AttendanceStatus) ? 'g' : 'r') +
+      tile(k.present, 'Present', 'g') + tile(k.late, 'Late', 'y') + tile(k.half, 'Half Day', 'o') + tile(k.incomplete, 'Incomplete', 'p') + tile(k.absent, 'Absent', 'r') + tile(k.hours, 'Hours this month', 'b');
+    $('lvInfo').innerHTML = '<b>' + esc(LVE.emp.Name) + '</b> (' + esc(LVE.emp.MachineID || LVE.emp.EmpID) + ') · ' + esc(LVE.emp.Department) + ' · ' + esc(LVE.ym) + ' · Updated ' + LVE.generated + ($('lvAuto').checked ? ' · auto-refresh ON' : '');
+    const t = lvRows();
+    $('lvTable').innerHTML = '<thead><tr>' + t.head.map(h => `<th>${esc(h)}</th>`).join('') + '</tr></thead><tbody>' +
+      (t.rows.map(r => `<tr style="cursor:default;background:${LVC[r[5]] || (r[5] === 'Weekly Off' ? '#e0e0e0' : '')}">` + r.map(c => `<td>${esc(c)}</td>`).join('') + '</tr>').join('') || '<tr><td colspan="7" style="padding:16px">Nothing to show</td></tr>') + '</tbody>';
+    return;
+  }
+  const k = LV.kpi;
+  $('lvKpi').innerHTML = tile(k.total, 'Staff') + tile(k.present, 'Present', 'g') + tile(k.late, 'Late', 'y') + tile(k.half, 'Half Day', 'o') + tile(k.incomplete, 'Incomplete (inside / miss)', 'p') + tile(k.notIn, LV.date === B.today ? 'Not in yet' : 'Absent', 'r');
+  $('lvInfo').textContent = 'Updated ' + LV.generated + ' · ' + LV.logs.length + ' punches on ' + LV.date + ($('lvAuto').checked ? ' · auto-refresh ON' : '') + ' · Pick a name above for that person\'s month, live';
+  $('mpList').innerHTML = LV.employees.map(e => `<option value="${esc(e.EmpID)}">${esc(e.Name)} (${esc(e.MachineID || e.EmpID)})</option>`).join('');
+  const t = lvRows();
+  $('lvTable').innerHTML = '<thead><tr>' + t.head.map(h => `<th>${esc(h)}</th>`).join('') + '</tr></thead><tbody>' +
+    (t.rows.map((r, i) => {
+      const st = LVTAB === 'daily' ? r[8] : '', bg = LVC[st] || '';
+      return `<tr style="cursor:default${bg ? ';background:' + bg : ''}">` + r.map((c, j) => LVTAB === 'logs' && j === 6
+        ? `<td><button class="r" style="padding:4px 8px;font-size:12px" onclick="delPunch('${esc(r[1])}','${esc(r[0])}','${esc(r[2])}')">🗑</button></td>`
+        : `<td style="${j === 3 && LVTAB === 'daily' || j === 2 && LVTAB !== 'daily' ? 'text-align:left' : ''}">${esc(c)}</td>`).join('') + '</tr>';
+    }).join('') || `<tr><td colspan="${t.head.length}" style="padding:16px">Nothing to show</td></tr>`) + '</tbody>';
+}
+function lvCsv() {
+  const t = lvRows(), cell = v => { v = String(v == null ? '' : v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+  const csv = [t.head.filter(Boolean)].concat(t.rows.map(r => !LVE && LVTAB === 'logs' ? r.slice(0, 6) : r)).map(r => r.map(cell).join(',')).join('\r\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv' }));
+  a.download = LVE ? 'Attendance_' + LVE.emp.Name.replace(/\W+/g, '_') + '_' + LVE.ym + '.csv' : { daily: 'Daily_Attendance', logs: 'Raw_Logs', audit: 'Audit_Log', emp: 'Employee_Master' }[LVTAB] + '_' + (LV ? LV.date : '') + '.csv';
+  document.body.appendChild(a); a.click(); setTimeout(() => a.remove(), 500);
+}
+async function manualPunch() {
+  const r = await run(call('adminPunch', T, $('mpEmp').value.trim(), $('mpDate').value, $('mpTime').value, $('mpType').value, $('mpNote').value));
+  toast('✓ ' + r, 5000); $('mpNote').value = ''; loadLive(true);
+}
+async function delPunch(empId, time, name) {
+  const note = prompt('Delete punch ' + time + ' of ' + name + '?\n\nReason (saved for audit):'); if (!note) return;
+  toast(await run(call('adminDeletePunch', T, empId, $('lvDate').value, time, note)), 5000); loadLive(true);
+}
 function dlB64(name, b64) {
   const bin = atob(b64), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([u], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' })); a.download = name;
@@ -791,6 +902,9 @@ function dlB64(name, b64) {
 async function prExcel(kind, id) {
   const r = await run(call('payrollExcel', T, kind, $('prMonth').value, prF(), id || ''), 'Making Excel… (10–20 sec)');
   dlB64(r.name, r.b64); toast('✓ ' + r.name + ' downloaded');
+}
+function pcForm() {   // Hourly Paid → show hourly rate, else monthly salary
+  const v = $('edPC').value; if (v) { $('edST').value = v === 'Hourly Paid' ? 'HOURLY' : 'MONTHLY'; stForm(); }
 }
 function stForm() { const h = $('edST').value === 'HOURLY'; $('edHRw').classList.toggle('hide', !h); $('edMSw').classList.toggle('hide', h); }
 /* ---------- clock ---------- */
@@ -867,7 +981,21 @@ async function loadDash() {
   try { localStorage.setItem('att_dash', JSON.stringify({ tok: T, ym: ym, d: d })); } catch (e) {}
   paintDash(d);
 }
+let MELIVE = null;
+async function loadMeLive() {
+  if (!T || !B || $('t-home').classList.contains('hide')) return;
+  try {
+    const r = await call('liveEmployee', T, '', $('dMonth').value || B.today.slice(0, 7));
+    $('meLiveC').classList.remove('hide');
+    const td = r.today;
+    $('meLiveInfo').innerHTML = (td ? 'Today: <b>' + esc(td.AttendanceStatus) + '</b>' + (td.Punches ? ' · ' + esc(td.Punches) + ' · ' + td.TotalHours + ' h' : '') : '') + ' · Updated ' + r.generated + ' (refreshes every 30 s)';
+    $('meLiveT').innerHTML = '<thead><tr><th>Date</th><th>Day</th><th>First In</th><th>Last Out</th><th>Hours</th><th>Status</th><th>Punches</th></tr></thead><tbody>' +
+      r.days.map(d => `<tr style="cursor:default;background:${LVC[d.AttendanceStatus] || (d.AttendanceStatus === 'Weekly Off' ? '#e0e0e0' : '')}"><td>${d.Date.split('-').reverse().join('-')}</td><td>${d.Day}</td><td>${esc(d.FirstIn || '-')}</td><td>${esc(d.LastOut || '-')}</td><td>${d.TotalHours || 0}</td><td>${esc(d.AttendanceStatus)}</td><td style="font-size:11px">${esc(d.Punches)}</td></tr>`).join('') + '</tbody>';
+  } catch (e) {}
+}
+setInterval(() => { if (B && !['manager', 'admin'].includes(B.me.Role) && !document.hidden) loadMeLive(); }, 30000);
 function paintDash(d) {
+  if (!['manager', 'admin'].includes(d.role)) loadMeLive(); else $('meLiveC').classList.add('hide');
   $('dUpd').textContent = 'Updated ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
   const k = d.today, role = d.role, mgr = role === 'admin' || role === 'manager';
   $('dTitle').textContent = role === 'admin' ? '🏢 Admin dashboard (company)' : role === 'manager' ? '👥 Manager dashboard (my team)' : '👤 My dashboard';
@@ -877,6 +1005,7 @@ function paintDash(d) {
       tile(k.leave, 'On leave/WFH', 'b') + tile(k.late, 'Late today', 'y') + tile(d.missing.length, 'Missing punches', 'o') + tile(d.pending, 'Approvals pending', 'y', "tab('team')");
     const adm = role === 'admin';
     $('dActions').innerHTML = (adm ? `<div class="prBtns" style="margin:0 0 8px">
+        <button class="prB" style="background:#2e7d32" onclick="tab('team');mTab('lv')">🟢 Live Biometric</button>
         <button class="prB" style="background:#1f3a5f" onclick="goPayroll('Show All')">📊 Payroll Dashboard</button>
         <button class="prB" style="background:#1565c0" onclick="goPayroll('ESIC-PF / Permanent')">🔵 ESIC-PF List</button>
         <button class="prB" style="background:#6a1b9a" onclick="goPayroll('Missing Punch')">⚠ Missing Punch List</button>
@@ -970,39 +1099,17 @@ async function loadAdmin() {
   const uniq = k => [...new Set(EMPS.map(e => e[k]).filter(Boolean))].sort();
   $('depList').innerHTML = uniq('Department').map(x => `<option value="${esc(x)}">`).join(''); $('desList').innerHTML = uniq('Designation').map(x => `<option value="${esc(x)}">`).join('');
   $('edSel').innerHTML = '<option value="">+ Add new employee</option>' + EMPS.map(e => `<option value="${esc(e.EmpID)}">${esc(e.Name)} (${esc(e.EmpID)})</option>`).join('');
-  loadLinks();
   call('sitesList', T).then(l => { $('siteList').innerHTML = ['ANY', 'FIELD'].concat(l).map(x => `<option value="${esc(x)}">`).join(''); }).catch(() => {});
-}
-async function loadLinks() {
-  call('linkInfo', T, PAGE_URL).then(i => {
-    const bad = !i.ok || /script\.google/.test(PAGE_URL);
-    $('lkInfo').innerHTML = bad ? '⚠ <b>Links cannot be made correctly.</b> ' + esc(i.msg || 'You opened the app from the Google /exec address. Open it from your GitHub link instead.')
-      : '✅ Links open the app at: <b>' + esc(i.app) + '</b>';
-  }).catch(() => {});
-  const l = await call('allLinks', T);
-  $('lkList').innerHTML = l.map(x => `<div class="it"><b>${esc(x.Name)}</b> <span class="pill ${x.Role === 'admin' ? 'b2' : x.Role === 'manager' ? 'blue' : 'grey'}">${esc(x.Role)}</span> ${x.hasLink ? '<span class="pill green">link ready</span>' : '<span class="pill grey">no link yet</span>'}<div class="row" style="margin-top:6px"><button class="g" onclick="plink('${esc(x.EmpID)}',1,0)">WhatsApp</button><button class="o" onclick="plink('${esc(x.EmpID)}',0,0)">Copy</button><button class="o" onclick="openAs('${esc(x.EmpID)}')">Open</button><button class="r" onclick="plink('${esc(x.EmpID)}',0,1)">New link</button></div></div>`).join('');
-}
-async function plink(id, wa, makeNew) {
-  if (makeNew && !confirm('Make a NEW link? The old link of this person will stop working.')) return;
-  const r = await run(call('personalLink', T, id, PAGE_URL, !!makeNew));
-  if (wa) openWA(r.wa);
-  else { try { await navigator.clipboard.writeText(r.url); toast('Link copied for ' + r.name + (makeNew ? ' (new link)' : '')); } catch (e) { prompt('Copy this link:', r.url); } }
-  loadLinks();
-}
-/* opens that person's dashboard in a NEW tab. Note: that tab's login replaces this browser's saved login, so reopen your own admin link after. */
-async function openAs(id) {
-  if (!confirm('Open this person\'s dashboard in a new tab?\n\nAfter checking, open the app again from YOUR own admin link on this browser.')) return;
-  try { const r = await run(call('personalLink', T, id, PAGE_URL, false)); window.open(r.url, '_blank'); } catch (e) {}
 }
 function edLoad() {
   const e = EMPS.find(x => x.EmpID === $('edSel').value) || { EmpID: '', Name: '', Phone: '', Role: 'employee', ManagerID: '', Site: 'ANY', ShiftStart: '', ShiftEnd: '', WeeklyOff: 'Sun', Active: true };
   $('edId').value = e.EmpID; $('edId').disabled = !!e.EmpID; $('edName').value = e.Name; $('edPhone').value = e.Phone; $('edRole').value = e.Role;
   $('edMgr').value = e.ManagerID; $('edSite').value = e.Site; $('edS').value = e.ShiftStart; $('edE').value = e.ShiftEnd; $('edOff').value = e.WeeklyOff; $('edAct').value = e.Active ? '1' : '0';
 
-  $('edST').value = e.SalaryType === 'HOURLY' ? 'HOURLY' : 'MONTHLY'; $('edMS').value = e.MonthlySalary || ''; $('edHR').value = e.HourlyRate || ''; $('edMID').value = e.MachineID || ''; $('edDep').value = e.Department || ''; $('edDes').value = e.Designation || ''; stForm();
+  $('edST').value = e.SalaryType === 'HOURLY' ? 'HOURLY' : 'MONTHLY'; $('edMS').value = e.MonthlySalary || ''; $('edHR').value = e.HourlyRate || ''; $('edMID').value = e.MachineID || ''; $('edPC').value = e.PayCategory || ''; $('edEP').value = e.ESIC_PF || ''; $('edUAN').value = e.UAN || ''; $('edESI').value = e.ESINo || ''; pcForm(); $('edDep').value = e.Department || ''; $('edDes').value = e.Designation || ''; stForm();
 }
 async function edSave() {
-  const m = await run(call('saveEmployee', T, { EmpID: $('edId').value, Name: $('edName').value, Phone: $('edPhone').value, Role: $('edRole').value, ManagerID: $('edMgr').value, Site: $('edSite').value, ShiftStart: $('edS').value, ShiftEnd: $('edE').value, WeeklyOff: $('edOff').value, Active: $('edAct').value === '1', Pin: $('edPin').value, SalaryType: $('edST').value, MonthlySalary: $('edMS').value, HourlyRate: $('edHR').value, MachineID: $('edMID').value, Department: $('edDep').value, Designation: $('edDes').value }));
+  const m = await run(call('saveEmployee', T, { EmpID: $('edId').value, Name: $('edName').value, Phone: $('edPhone').value, Role: $('edRole').value, ManagerID: $('edMgr').value, Site: $('edSite').value, ShiftStart: $('edS').value, ShiftEnd: $('edE').value, WeeklyOff: $('edOff').value, Active: $('edAct').value === '1', Pin: $('edPin').value, SalaryType: $('edST').value, MonthlySalary: $('edMS').value, HourlyRate: $('edHR').value, MachineID: $('edMID').value, PayCategory: $('edPC').value, ESIC_PF: $('edEP').value, UAN: $('edUAN').value, ESINo: $('edESI').value, Department: $('edDep').value, Designation: $('edDes').value }));
   toast(m); loadAdmin();
 }
 async function edReset() { if (!$('edSel').value) return toast('Pick an employee'); if (!confirm('Clear this person\'s password? They will make a new one at next login.')) return; toast(await run(call('resetPassword', T, $('edSel').value)), 5000); }
